@@ -41,7 +41,7 @@ Agents never publish, change visibility, create products or prices, upload asset
 
 ## Requirements
 
-- Windows. The init script is PowerShell; everything else also works on macOS and Linux if you do those steps by hand.
+- Windows, macOS or Linux. Roblox Studio has no Linux build, so on Linux Studio runs under Wine ([robloxstudio-mcp's Wine notes](https://github.com/chrrxs/robloxstudio-mcp/blob/main/docs/configuration.md#native-linux-with-wine)).
 - [omp](https://github.com/can1357/oh-my-pi), with at least one model provider set up
 - [Roblox Studio](https://create.roblox.com/)
 - [Rokit](https://github.com/rojo-rbx/rokit), which installs Rojo, Selene, StyLua, Wally, luau-lsp and Lune
@@ -57,16 +57,22 @@ Agents never publish, change visibility, create products or prices, upload asset
 - click **Use this template** at the top of this page to create your own repo from it, then clone that repo; or
 - copy it without git history:
 
-  ```powershell
+  ```bash
   git clone --depth 1 https://github.com/ferdiokt/roblox-agentic-boilerplate.git my-game
   cd my-game
-  Remove-Item -Recurse -Force .git
+  rm -rf .git        # PowerShell: Remove-Item -Recurse -Force .git
   ```
 
 **2. Initialize it:**
 
 ```powershell
+# Windows (PowerShell)
 powershell -ExecutionPolicy Bypass -File scripts\init.ps1 -ProjectId my-game -DataStoreName MyGame_v1
+```
+
+```bash
+# macOS / Linux
+./scripts/init.sh --project-id my-game --datastore-name MyGame_v1
 ```
 
 The script:
@@ -78,7 +84,7 @@ The script:
 - runs `git init` (it never commits);
 - runs the format, lint and build checks.
 
-You can run it again safely. Leave out `-ProjectId` to use the folder name. `-SkipTools`, `-SkipPlugins` and `-SkipChecks` skip those steps.
+You can run it again safely. Leave out the project id to use the folder name. `-SkipTools`, `-SkipPlugins` and `-SkipChecks` (`--skip-tools`, `--skip-plugins`, `--skip-checks` in bash) skip those steps. On Linux, a failed Studio plugin install is only a warning.
 
 **3. Fill in `studio-profile.md`**: your audience, platforms, hard rules, and games you've already made. The designer reads it before pitching.
 
@@ -154,7 +160,7 @@ src/
   shared/            ReplicatedStorage.Shared: Remotes, GameConfig
 design/<game>/       design docs, plans, decisions and test reports, written by the agents
 assets/              .rbxm exports of the map and models
-scripts/             init.ps1, sync-skills.mjs
+scripts/             init.ps1 / init.sh, sync-skills.mjs
 AGENTS.md            the producer's instructions: team, pipeline, checkpoints, rules
 studio-profile.md    your studio's rules, plus how tests swap the DataStore and use the dev hooks
 ```

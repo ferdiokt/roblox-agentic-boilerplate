@@ -16,3 +16,5 @@ jobs:
         run: selene src
       - name: Build place
         run: rojo build -o build.rbxl
+      - name: Init script (Linux)
+        run: bash scripts/init.sh --skip-tools --skip-plugins
