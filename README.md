@@ -52,13 +52,16 @@ Agents never publish, change visibility, create products or prices, upload asset
 
 ## Quick start
 
-**1. Get a copy** into a new folder for your game:
+**1. Get a copy** for your game. Either:
 
-```powershell
-git clone --depth 1 https://github.com/ferdiokt/roblox-agentic-boilerplate.git my-game
-cd my-game
-Remove-Item -Recurse -Force .git
-```
+- click **Use this template** at the top of this page to create your own repo from it, then clone that repo; or
+- copy it without git history:
+
+  ```powershell
+  git clone --depth 1 https://github.com/ferdiokt/roblox-agentic-boilerplate.git my-game
+  cd my-game
+  Remove-Item -Recurse -Force .git
+  ```
 
 **2. Initialize it:**
 
@@ -188,3 +191,7 @@ studio-profile.md    your studio's rules, plus how tests swap the DataStore and 
 - Skills by [TabooHarmony](https://github.com/TabooHarmony/roblox-brain), [PieLord757](https://github.com/PieLord757/roblox-game-development) and [RoDesignerAI](https://github.com/RoDesignerAI/roblox-skills), all MIT-licensed; licences are in `third_party/skills/`.
 - Studio connection by [chrrxs/robloxstudio-mcp](https://github.com/chrrxs/robloxstudio-mcp).
 - Built for [omp](https://github.com/can1357/oh-my-pi) and [Rojo](https://rojo.space/).
+
+## License
+
+[MIT](LICENSE). The bundled skills in `.omp/skills/` keep their own licences (all MIT), listed in `third_party/skills/`.
