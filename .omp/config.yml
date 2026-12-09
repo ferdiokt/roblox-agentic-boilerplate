@@ -1,0 +1,23 @@
+# Project settings for omp. Global settings (~/.omp/agent/config.yml) still apply; these win for this repo.
+
+# One model role per agent. Each agent in .omp/agents asks for its own role first
+# (`model: ["@rbx-<seat>", fallback]`), so changing a model never means editing an agent.
+#
+# A value is either another role ("@slow", "@default", "@task", "@smol", "@vision")
+# or a concrete model with an optional thinking level, e.g.
+#   rbx-designer: anthropic/claude-opus-5-5:high
+#   rbx-gameplay: openai-codex/gpt-6.2-sol:medium
+# Comma-separated values pick the first available model.
+# Interactive: /model -> Roles view, or /agents to pin a model per agent.
+modelRoles:
+  rbx-designer: "@slow" # game-designer: pitches, brief, story, economy
+  rbx-architect: "@slow" # technical-architect: TECH-PLAN.md, slices, contracts
+  rbx-gameplay: "@default" # gameplay-engineer: server/client Luau
+  rbx-ui: "@default" # ui-engineer: HUD, menus, device matrix
+  rbx-world: "@default" # world-builder: levels, characters, assets in Studio
+  rbx-feel: "@default" # feel-designer: VFX, animation, audio, juice
+  rbx-qa: "@default" # qa-tester: phased tests, multiplayer playtests, audits
+  rbx-playtester: "@vision" # blind-playtester: needs image input; plays from screenshots
+  rbx-reviewer: "@slow" # code-reviewer: read-only diff review
+  rbx-release: "@default" # release-manager: compliance, store page, publish gates
+  rbx-liveops: "@default" # liveops-analyst: analytics, experiments, roadmap

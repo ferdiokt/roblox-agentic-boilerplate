@@ -1,0 +1,44 @@
+{
+  "$comment": "Third-party skills vendored into .omp/skills by scripts/sync-skills.mjs. `ref` pins a commit; `node scripts/sync-skills.mjs --update` moves every ref to the repo's latest commit. Skills authored in this repo (not listed here) are never touched by the sync.",
+  "target": ".omp/skills",
+  "sources": [
+    {
+      "id": "roblox-brain",
+      "repo": "https://github.com/TabooHarmony/roblox-brain",
+      "ref": "df19f2545ec5eae64022cf22754b0ee29d6b6aa9",
+      "license": "MIT",
+      "skillDirs": ["skills/*/*"],
+      "exclude": ["roblox-studio-mcp"],
+      "why": "Engine facts layer: Luau, networking, security, data, performance, UI, tooling, publish checklist. roblox-studio-mcp is replaced by this repo's own skill for chrrxs/robloxstudio-mcp."
+    },
+    {
+      "id": "roblox-game-development",
+      "repo": "https://github.com/PieLord757/roblox-game-development",
+      "ref": "5bbd60e7024ae0f4c90d4f75df340beba7d4da83",
+      "license": "MIT",
+      "skillDirs": ["skills/*"],
+      "why": "Craft and process backbone: idea -> brief -> characters -> levels -> sound -> economy -> testing -> publish -> marketing -> live ops, with human approval gates. Written for chrrxs/robloxstudio-mcp."
+    },
+    {
+      "id": "rodesigner-roblox-skills",
+      "repo": "https://github.com/RoDesignerAI/roblox-skills",
+      "ref": "19fd3adb4f8e5af6abd9aec940f9c562a233fa83",
+      "license": "MIT",
+      "skillDirs": ["plugins/roblox-skills/skills/*"],
+      "include": [
+        "roblox-market-research",
+        "roblox-launch-benchmarks",
+        "roblox-ui-layout",
+        "roblox-ui-mobile",
+        "roblox-ui-typography",
+        "roblox-fun-effects",
+        "roblox-combat-tools",
+        "roblox-match-flow",
+        "roblox-store-art-pack",
+        "roblox-blender-export",
+        "roblox-release-automation"
+      ],
+      "why": "Picked for what the other two lack: live market research, measured launch benchmarks, phone-first UI layout, combat and match flow, store art, Blender export, release automation. Its pipeline, intake, engine, audio, data and built-in-MCP skills are skipped: they duplicate or contradict the packs above."
+    }
+  ]
+}

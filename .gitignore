@@ -1,0 +1,13 @@
+# Built places and Studio autosaves (the published place is the source of truth for the map)
+*.rbxl
+*.rbxlx
+*.rbxl.lock
+*.rbxlx.lock
+# Generated
+sourcemap.json
+roblox.yml
+Packages/
+ServerPackages/
+DevPackages/
+node_modules/
+.env
