@@ -1,97 +1,190 @@
-# Roblox agentic game boilerplate (omp)
+# Roblox Agentic Boilerplate
 
-A starting point for building a Roblox game with a team of [omp](https://github.com/can1357/oh-my-pi) agents, from idea to publishing and live ops. It includes:
+[![CI](https://github.com/ferdiokt/roblox-agentic-boilerplate/actions/workflows/ci.yml/badge.svg)](https://github.com/ferdiokt/roblox-agentic-boilerplate/actions/workflows/ci.yml)
 
-- **11 specialist agents** (`.omp/agents/`), each on its own model.
-- **76 project skills** (`.omp/skills/`), with each agent limited to the skills for its job.
-- **Studio access** through [chrrxs/robloxstudio-mcp](https://github.com/chrrxs/robloxstudio-mcp), which can run multiplayer playtests.
-- A **Rojo** code base with dev hooks and a test-safe DataStore switch.
+A starter project for making Roblox games with a team of AI agents in [omp (Oh My Pi)](https://github.com/can1357/oh-my-pi). You describe a game, and the agents carry it from pitch to design, code, playtests and a release checklist. You review it three times along the way.
 
-## Setup
+- **11 specialist agents**: designer, architect, gameplay and UI engineers, world builder, feel designer, code reviewer, QA, a blind playtester, release manager and live-ops analyst. Each runs on the model you choose.
+- **76 Roblox skills**, picked from three community skill packs. Each agent only loads the skills for its job.
+- **Real Studio testing** through [robloxstudio-mcp](https://github.com/chrrxs/robloxstudio-mcp): solo and multiplayer playtests, live server and client inspection, screenshots, device and network simulation, profiling.
+- **A Rojo code base** ready for agents: services and controllers, one list of remotes, Studio-only test hooks, and a DataStore switch so playtests never touch real player data.
+- **Human approval** before anything that costs money or goes public.
 
-1. Install [Rokit](https://github.com/rojo-rbx/rokit), Node.js 20+, git, Roblox Studio and omp.
-2. Copy this boilerplate into your project folder (everything except `.git`), then from that folder run:
+> [!NOTE]
+> This is a starting point, not a finished product. The setup, agents and checks are tested; a full game has not yet been built start to finish with it. Expect to adjust it to how you work. Issues and pull requests are welcome.
 
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File scripts\init.ps1                    # ProjectId = folder name
-   powershell -ExecutionPolicy Bypass -File scripts\init.ps1 -ProjectId tower-heist -DataStoreName TowerHeist_v1
-   ```
+## How it works
 
-   It checks prerequisites, sets `ProjectId` and the Rojo project name (and `DataStoreName` if given), runs `rokit install`, reinstalls any missing vendored skills, installs the Rojo and robloxstudio-mcp Studio plugins, runs `git init` if needed (it never commits), and runs the format, lint and build checks. You can run it again safely. `-SkipTools`, `-SkipPlugins` and `-SkipChecks` skip those steps.
-3. Fully restart Studio, open your place, run `rojo serve`, and connect the Rojo plugin.
-4. Start `omp` in the folder. It starts the `robloxstudio` MCP from `.omp/mcp.json`; wait for the Studio plugin to show **Connected**.
-5. Optional: for products, passes, experience settings and uploads, set `ROBLOX_OPEN_CLOUD_API_KEY` (plus `ROBLOX_CREATOR_GROUP_ID` or `ROBLOX_CREATOR_USER_ID`) in the environment you start omp from. Grant only the scopes you want agents to use.
-6. Fill in the `TODO`s in `studio-profile.md`: audience, hard rules, and who you publish under.
+The omp session you talk to is the **producer**. It follows the stages in the `roblox-game-creation` skill, hands each stage to a specialist, has a separate agent review the result, and only stops for you at three checkpoints.
 
-Then tell omp what you want, for example: *"I'm making a Roblox game, give me pitches for a co-op horror game."* The main session acts as producer (`AGENTS.md`). It follows `roblox-game-creation` stage by stage and hands each stage to a specialist.
+```mermaid
+flowchart LR
+  A[Pitches] --> H1{{H1: you pick<br/>a pitch and brief}}
+  H1 --> B[Tech plan]
+  B --> C[Characters, levels,<br/>UI, feel, sound]
+  C --> D[Build slices:<br/>build, review, test]
+  D --> H2{{H2: you play the<br/>first playable}}
+  H2 --> E[More slices, audits,<br/>full test run]
+  E --> H3{{H3: you approve<br/>release actions}}
+  H3 --> F[Publish and live ops]
+```
 
-### How much you review
+| Checkpoint | You get | You decide |
+|---|---|---|
+| **H1 Direction** | 3-5 pitches with a market check, the design brief and its verdict | which game to build. Nothing is built before this. |
+| **H2 First playable** | the core loop working solo, a clip, and reports from three blind first-time playtesters | keep going, or what to change |
+| **H3 Release** | the test report, store page, price list and a numbered list of outward actions | which actions to take, by number. Anything you don't name stays undone. |
 
-You're asked three times; everything in between is judged by fresh reviewer agents using the skills' own pass criteria:
+Between checkpoints, reviewer agents that didn't build the work make the calls, using the skills' own pass criteria. Every call is logged in `design/<game>/DECISIONS.md`. The producer stops early only when a change would alter the core game, when it needs you in person (Studio disconnected, a login, an API key, a licence doubt), or when something costs money or would be published.
 
-1. **H1 Direction:** pick a pitch and approve its design brief. Nothing is built before this.
-2. **H2 First playable:** the core loop works solo, has passed tests, and blind first-time players have tried it. You get a clip and their summary, then say keep going or what to change.
-3. **H3 Release:** you get the test report, store page, price list and a numbered list of outward actions (publish, products, uploads). Approve them by number; anything you don't name stays undone.
+Agents never publish, change visibility, create products or prices, upload assets, spend Robux or post anywhere without your yes for that specific action.
 
-Every call made for you in between is logged in `design/<game>/DECISIONS.md`. The producer stops early only if something would change the core game, needs you by nature (Studio disconnected, a missing API key, a licence doubt), or needs money or publishing. To change the checkpoints, edit the "Autonomy" section of `AGENTS.md`.
+## Requirements
 
-## Choosing a model per agent
+- Windows. The init script is PowerShell; everything else also works on macOS and Linux if you do those steps by hand.
+- [omp](https://github.com/can1357/oh-my-pi), with at least one model provider set up
+- [Roblox Studio](https://create.roblox.com/)
+- [Rokit](https://github.com/rojo-rbx/rokit), which installs Rojo, Selene, StyLua, Wally, luau-lsp and Lune
+- [Node.js](https://nodejs.org/) 20 or newer, for the MCP server and the skill sync
+- git
+- Optional: a Roblox [Open Cloud API key](https://create.roblox.com/docs/cloud/auth/api-keys), so agents can manage products, game settings and uploads (still only with your approval)
+- Optional: FFmpeg 8+, for video capture of playtests
 
-Each agent asks for its own model role (`model: ["@rbx-<seat>", fallback]`). Set the roles in `.omp/config.yml`:
+## Quick start
+
+**1. Get a copy** into a new folder for your game:
+
+```powershell
+git clone --depth 1 https://github.com/ferdiokt/roblox-agentic-boilerplate.git my-game
+cd my-game
+Remove-Item -Recurse -Force .git
+```
+
+**2. Initialize it:**
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\init.ps1 -ProjectId my-game -DataStoreName MyGame_v1
+```
+
+The script:
+- checks your tools;
+- names the project;
+- installs the pinned toolchain;
+- restores any missing skills;
+- installs the Rojo and robloxstudio-mcp Studio plugins;
+- runs `git init` (it never commits);
+- runs the format, lint and build checks.
+
+You can run it again safely. Leave out `-ProjectId` to use the folder name. `-SkipTools`, `-SkipPlugins` and `-SkipChecks` skip those steps.
+
+**3. Fill in `studio-profile.md`**: your audience, platforms, hard rules, and games you've already made. The designer reads it before pitching.
+
+**4. Connect Studio:** fully restart Studio, open your place, run `rojo serve`, and click **Connect** in the Rojo plugin.
+
+**5. Start omp** in the folder. It starts the MCP server from `.omp/mcp.json`. Wait until the robloxstudio-mcp plugin panel in Studio shows **Connected**.
+
+**6. Tell it what you want.** Start with the word "Roblox" so the right skills load:
+
+> I'm making a new Roblox game. Follow AGENTS.md. Pitch 3-5 ideas for **a co-op horror game for 10-14 year olds on mobile**, check them against the market, and stop so I can pick one.
+
+> I'm making a Roblox game: **players run a tiny food truck on a moving train; each stop has customers with different tastes**. Follow AGENTS.md. Write the design brief in `design/food-train/` and give it a verdict.
+
+To resume later: *"What stage are we at and what's next?"* Press `Alt+A` in omp to watch the agents work.
+
+## Choosing models
+
+Each agent has its own model role. Set them in `.omp/config.yml`:
 
 ```yaml
 modelRoles:
-  rbx-designer: anthropic/claude-opus-5-5:high   # a concrete model, optionally with a thinking level
-  rbx-gameplay: "@default"                        # or another role
-  rbx-qa: openai-codex/gpt-6.2-sol:medium
+  rbx-designer: anthropic/claude-opus-5-5:high    # a specific model, with an optional thinking level
+  rbx-gameplay: "@default"                         # or one of your global omp roles
+  rbx-playtester: "@vision"                        # must accept image input
 ```
 
-The defaults point at omp's built-in roles (`@slow` for design, architecture and review; `@vision` for the blind playtester, which plays from screenshots; `@default` for everyone else). This means the project works with whatever models you have already set up. You can also change roles interactively with `/model` (Roles view), or pin a model to one agent with `/agents`.
+By default they point at your global omp roles: `@slow` for design, architecture and review, `@vision` for the blind playtester, and `@default` for the rest. So the project works with whatever you already use. You can also change roles from inside omp with `/model` (Roles view), or pin a model to one agent with `/agents`. A pin made in `/agents` overrides the role in `config.yml`.
 
 | Agent | Role | Does |
 |---|---|---|
 | `game-designer` | `rbx-designer` | pitches with a live market check, `GAME-DESIGN.md`, story, economy and price list |
-| `technical-architect` | `rbx-architect` | `TECH-PLAN.md`: services, remote contracts, data schema, budgets, vertical slices |
-| `gameplay-engineer` | `rbx-gameplay` | server and client Luau for one slice, proven in a solo or multiplayer playtest |
-| `ui-engineer` | `rbx-ui` | phone-first UI in code, checked with a device matrix |
-| `world-builder` | `rbx-world` | level plans, blockouts, maps, characters, Creator Store and Blender assets |
-| `feel-designer` | `rbx-feel` | game feel, VFX, animation, sound plan and mix |
-| `code-reviewer` | `rbx-reviewer` | read-only review: exploits, data loss, leaks, performance |
-| `qa-tester` | `rbx-qa` | phased tests (DataStore safety, multiplayer, exploits, devices, performance), audits, `TEST-REPORT.md` |
-| `blind-playtester` | `rbx-playtester` | first-time player test; a hook (`.omp/hooks/pre/agent-tool-policy.ts`) limits it to screenshots and input |
-| `release-manager` | `rbx-release` | compliance, store page, products, publish gates, launch plan |
-| `liveops-analyst` | `rbx-liveops` | analytics, experiments, roadmap |
+| `technical-architect` | `rbx-architect` | `TECH-PLAN.md`: services, remote contracts, save data, budgets, build order |
+| `gameplay-engineer` | `rbx-gameplay` | server and client code for one slice, proven in a solo or multiplayer playtest |
+| `ui-engineer` | `rbx-ui` | phone-first UI in code, checked on several devices |
+| `world-builder` | `rbx-world` | level plans, grey blockouts, maps, characters, Creator Store and Blender assets |
+| `feel-designer` | `rbx-feel` | game feel, effects, animation, sound plan and mix |
+| `code-reviewer` | `rbx-reviewer` | read-only review: exploits, data loss, leaks, performance; also the tech plan and economy fairness |
+| `qa-tester` | `rbx-qa` | phased tests (save safety, multiplayer, exploits, devices, performance), audits, test reports |
+| `blind-playtester` | `rbx-playtester` | plays like a first-time player; limited to screenshots and input |
+| `release-manager` | `rbx-release` | compliance, store page, products, publish checklist, launch plan |
+| `liveops-analyst` | `rbx-liveops` | analytics, experiments, update roadmap |
 
 ## Skills
 
-Third-party skills are listed and pinned in `skills.manifest.json`. They are copied flat into `.omp/skills/`, because omp doesn't look for skills nested deeper.
+The skills are pinned to exact commits in `skills.manifest.json` and copied into `.omp/skills/`.
 
-| Source | Skills | Why it's here |
+| Source | Skills | Used for |
 |---|---|---|
-| [TabooHarmony/roblox-brain](https://github.com/TabooHarmony/roblox-brain) | 22 | Engine facts and traps: Luau, networking, security, data, performance, UI, input, tooling, Open Cloud, publish checklist. Its `roblox-studio-mcp` (for Roblox's built-in MCP) is replaced. |
-| [PieLord757/roblox-game-development](https://github.com/PieLord757/roblox-game-development) | 42 | The craft and process for each stage: game design, de-AI quality, characters, levels, sound, economy, testing, publishing, marketing, live ops. Includes approval gates and is written for robloxstudio-mcp. |
-| [RoDesignerAI/roblox-skills](https://github.com/RoDesignerAI/roblox-skills) | 11 | Covers what the other two lack: live market research, launch benchmarks, phone UI layout and typography, fun effects, combat, match flow, store art, Blender export, release automation. |
-| this repo | 1 | `roblox-studio-mcp`: the chrrxs MCP workflow, plus a translation table for skills written for the built-in MCP. |
+| [TabooHarmony/roblox-brain](https://github.com/TabooHarmony/roblox-brain) | 22 | engine facts and traps: Luau, networking, security, saves, performance, UI, input, tooling, Open Cloud, publishing |
+| [PieLord757/roblox-game-development](https://github.com/PieLord757/roblox-game-development) | 42 | the craft of each stage: game design, characters, levels, sound, economy, testing, publishing, marketing, live ops, and avoiding an "AI-made" look |
+| [RoDesignerAI/roblox-skills](https://github.com/RoDesignerAI/roblox-skills) | 11 | market research, launch benchmarks, phone UI layout and fonts, fun effects, combat, rounds and lobbies, store art, Blender export, release automation |
+| this repo | 1 | `roblox-studio-mcp`: how to use robloxstudio-mcp here, with a translation table for skills written for Roblox's built-in Studio MCP |
 
-`node scripts/sync-skills.mjs` reinstalls the pinned versions. `node scripts/sync-skills.mjs --update` moves every source to its latest commit. Review the diff after an update. The sync only replaces folders it vendored; skills you write in `.omp/skills/` are never touched. Licenses are in `third_party/skills/`.
+The roblox-brain `roblox-studio-mcp` skill is left out because it covers Roblox's built-in MCP, which this project doesn't use.
 
-## Layout
+- `node scripts/sync-skills.mjs` reinstalls the pinned versions.
+- `node scripts/sync-skills.mjs --update` moves every pack to its latest commit; review the diff before committing.
+
+The sync only touches folders it installed. Your own skills in `.omp/skills/` are left alone.
+
+## Project layout
 
 ```
 .omp/
-  agents/          specialist agents (model role, tools, MCP scope, skill allowlist)
-  skills/          project skills (vendored + authored)
-  hooks/pre/       per-agent tool policy (blind playtester)
-  config.yml       model role per agent
-  mcp.json         robloxstudio MCP
+  agents/            the specialist agents (model role, tools, MCP access, skills)
+  skills/            project skills
+  hooks/pre/         per-agent tool limits (keeps the blind playtester blind)
+  config.yml         model role per agent
+  mcp.json           robloxstudio-mcp server
 src/
-  server/          ServerScriptService.Server: bootstrap, Services/, DevHooks, ServerConfig
-  client/          StarterPlayerScripts.Client: bootstrap, Controllers/
-  shared/          ReplicatedStorage.Shared: Remotes, GameConfig
-design/<game>/     design docs, plans, test reports (written by the agents)
-assets/            .rbxm exports of the map and models
-AGENTS.md          producer instructions, team, pipeline, gates
-studio-profile.md  your studio's rules; DataStore test switch and dev hooks
+  server/            ServerScriptService.Server: bootstrap, Services/, DevHooks, ServerConfig
+  client/            StarterPlayerScripts.Client: bootstrap, Controllers/
+  shared/            ReplicatedStorage.Shared: Remotes, GameConfig
+design/<game>/       design docs, plans, decisions and test reports, written by the agents
+assets/              .rbxm exports of the map and models
+scripts/             init.ps1, sync-skills.mjs
+AGENTS.md            the producer's instructions: team, pipeline, checkpoints, rules
+studio-profile.md    your studio's rules, plus how tests swap the DataStore and use the dev hooks
 ```
 
-Checks: `stylua --check src`, `selene src`, `rojo build -o build.rbxl` (CI runs all three).
+**Code lives in `src/` and git; the map lives in the place.** Rojo syncs code into Studio, and agents never edit synced scripts through the MCP. Maps, models and other Studio-built content stay in the place file; the world builder exports them to `assets/` at milestones.
+
+**What the starter code gives you:**
+- **Services and controllers:** each module in `src/server/Services` and `src/client/Controllers` can have `init()` and `start()`, run in that order by the bootstrap scripts.
+- **Remotes:** declared once in `src/shared/Remotes.luau` and created by the server.
+- **`DevHooks`:** a Studio-only test door. Tests read game state, skip phases and time the onboarding steps through it.
+- **`DataService`:** reads the DataStore name. In Studio, a `DataStoreOverride` attribute on ServerStorage switches it to a test store; live servers ignore it.
+
+**Checks:** `stylua --check src`, `selene src` and `rojo build -o build.rbxl`. CI runs all three on every push.
+
+## Customizing
+
+- **Change the checkpoints:** edit the "Autonomy" section of `AGENTS.md`.
+- **Add an agent:** add a file to `.omp/agents/`, using an existing one as a template, then add an `rbx-<name>` role to `.omp/config.yml`.
+- **Add a skill:** put `<name>/SKILL.md` in `.omp/skills/` and add the name to the `skills:` list of the agents that need it. To add a skill pack, list it in `skills.manifest.json` and run the sync.
+- **Studio rules:** `studio-profile.md` overrides the skills wherever it is stricter.
+
+## Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| Agents say Studio isn't connected | Fully restart Studio after the first omp start, and check the robloxstudio-mcp plugin panel says **Connected**. The plugin and server versions must match: close other omp sessions running an older version. |
+| Code changes don't show in Studio | `rojo serve` must be running and the Rojo plugin connected. Restart `rojo serve` after editing `default.project.json`. |
+| A model change in `config.yml` does nothing | The agent has a pin in `/agents`; clear it there. |
+| `stylua --check` fails after cloning | Make sure `.gitattributes` was copied; it keeps Unix line endings. |
+| Product, settings or upload tools fail with 401/403 | Set `ROBLOX_OPEN_CLOUD_API_KEY` before starting omp, and give the key the scope the tool needs. |
+
+## Credits
+
+- Skills by [TabooHarmony](https://github.com/TabooHarmony/roblox-brain), [PieLord757](https://github.com/PieLord757/roblox-game-development) and [RoDesignerAI](https://github.com/RoDesignerAI/roblox-skills), all MIT-licensed; licences are in `third_party/skills/`.
+- Studio connection by [chrrxs/robloxstudio-mcp](https://github.com/chrrxs/robloxstudio-mcp).
+- Built for [omp](https://github.com/can1357/oh-my-pi) and [Rojo](https://rojo.space/).
