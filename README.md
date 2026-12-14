@@ -11,7 +11,7 @@ A starter project for making Roblox games with a team of AI agents, in the codin
 - **Human approval** before anything that costs money or goes public.
 
 > [!NOTE]
-> This is a starting point, not a finished product. The setup, agents and checks are tested; a full game has not yet been built start to finish with it. Expect to adjust it to how you work. Issues and pull requests are welcome.
+> This is a starting point, not a finished product. The init scripts, generator and checks are tested, and Claude Code, Antigravity and omp were started in this repo and loaded all 11 agents, the skills and the Studio MCP. Codex, Cursor and OpenCode get generated files but haven't been started here yet, and a full game has not yet been built start to finish with it. Expect to adjust it to how you work. Issues and pull requests are welcome.
 
 ## How it works
 
@@ -114,7 +114,7 @@ The team is written once, in a neutral format, and `node scripts/harness.mjs` tu
 | Model per agent | yes | yes (effort) | yes | pro / flash | yes (roles) | yes |
 | Blind tester limited to 3 tools | enforced | prompt only | prompt only | prompt only | enforced (hook) | enforced |
 | Read-only reviewer | enforced | prompt only | enforced | prompt only | enforced | enforced |
-| Checked by starting it here | yes | not run (no login) | not run | yes | yes | not run |
+| Started here and loaded the team | yes | not yet | not yet | yes | yes | not yet |
 
 "Prompt only" means the tool can't take tools away from one subagent, so the agent is told not to use them. Blind tests run there are marked soft-blind; run the H3 one in an enforcing tool. On Windows the MCP config launches `npx` through `cmd /c`, which Claude Code and Codex need; regenerate on the machine you use.
 
