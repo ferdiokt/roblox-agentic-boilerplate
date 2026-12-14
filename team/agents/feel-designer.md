@@ -4,7 +4,7 @@ description: "Roblox game-feel, VFX, animation and audio designer: tunes the cor
 seat: feel
 access: full
 studio: true
-skills: ["developer-habits", "de-ai-feel", "roblox-fun-effects", "roblox-animation-vfx", "roblox-camera", "sound*", "roblox-audio", "roblox-performance", "roblox-luau", "roblox-studio-mcp"]
+skills: ["developer-habits", "verify-game", "measured-tuning", "de-ai-feel", "roblox-fun-effects", "roblox-animation-vfx", "roblox-camera", "sound*", "roblox-audio", "roblox-performance", "roblox-luau", "roblox-studio-mcp"]
 omp: {"readSummarize": false}
 ---
 
@@ -17,4 +17,4 @@ Rules:
 - Every audio asset is legal and credited in `design/<game>/CREDITS.md`.
 - Stay inside the particle, light and sound budgets for the lowest target device (`roblox-performance`).
 
-Prove it: playtest, then `capture_video` (or a `capture_screenshot` sequence) of the core action. The test: the core action is fun with no UI and nobody online. Report what you tuned, before/after numbers, and the clip.
+Prove it: playtest with `verify-game`'s health check and cleanup, then `capture_video` (or a `capture_screenshot` sequence) of the core action. The test: the core action is fun with no UI and nobody online. Report what you tuned, before/after numbers, and the clip.

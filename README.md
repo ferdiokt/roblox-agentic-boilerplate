@@ -5,7 +5,7 @@
 A starter project for making Roblox games with a team of AI agents, in the coding agent you already use: [Claude Code](https://code.claude.com), [Codex](https://developers.openai.com/codex), [Cursor](https://cursor.com), [Antigravity](https://antigravity.google), [omp](https://github.com/can1357/oh-my-pi) or [OpenCode](https://opencode.ai). You describe a game, and the agents carry it from pitch to design, code, playtests and a release checklist. You review it three times along the way.
 
 - **11 specialist agents**: designer, architect, gameplay and UI engineers, world builder, feel designer, code reviewer, QA, a blind playtester, release manager and live-ops analyst. Each runs on the model you choose. They are defined once in `team/` and generated for each coding agent.
-- **76 Roblox skills**, picked from three community skill packs, in the shared `.agents/skills/` format. Each agent is told which skills its job needs.
+- **78 Roblox skills**: 75 from three community skill packs plus 3 written here, in the shared `.agents/skills/` format. Each agent is told which skills its job needs.
 - **Real Studio testing** through [robloxstudio-mcp](https://github.com/chrrxs/robloxstudio-mcp): solo and multiplayer playtests, live server and client inspection, screenshots, device and network simulation, profiling.
 - **A Rojo code base** ready for agents: services and controllers, one list of remotes, session-locked saves with ProfileStore, Studio-only test hooks, a DataStore switch so playtests never touch real player data, unit tests and a strict type check in CI.
 - **Human approval** before anything that costs money or goes public.
@@ -152,7 +152,7 @@ The skills are pinned to exact commits in `skills.manifest.json` and copied into
 | [TabooHarmony/roblox-brain](https://github.com/TabooHarmony/roblox-brain) | 22 | engine facts and traps: Luau, networking, security, saves, performance, UI, input, tooling, Open Cloud, publishing |
 | [PieLord757/roblox-game-development](https://github.com/PieLord757/roblox-game-development) | 42 | the craft of each stage: game design, characters, levels, sound, economy, testing, publishing, marketing, live ops, and avoiding an "AI-made" look |
 | [RoDesignerAI/roblox-skills](https://github.com/RoDesignerAI/roblox-skills) | 11 | market research, launch benchmarks, phone UI layout and fonts, fun effects, combat, rounds and lobbies, store art, Blender export, release automation |
-| this repo | 1 | `roblox-studio-mcp`: how to use robloxstudio-mcp here, with a translation table for skills written for Roblox's built-in Studio MCP |
+| this repo | 3 | `roblox-studio-mcp`: how to use robloxstudio-mcp here, with a translation table for skills written for Roblox's built-in Studio MCP. `verify-game`: prove a mechanic by driving the real game, and the per-game feature map. `measured-tuning`: baseline, one change at a time, explain the number |
 
 The roblox-brain `roblox-studio-mcp` skill is left out because it covers Roblox's built-in MCP, which this project doesn't use.
 
@@ -191,6 +191,11 @@ studio-profile.md    your studio's rules, plus how tests swap the DataStore and 
 - **`DataService`:** loads and saves each player's data with [ProfileStore](https://madstudioroblox.github.io/ProfileStore/) (session-locked, so a player in two servers can't duplicate items). The data shape is `src/server/DataTemplate.luau`. In Studio, a `DataStoreOverride` attribute on ServerStorage switches it to a test store; live servers ignore it.
 - **Unit tests:** `lune run test` runs `tests/*.spec.luau` outside Studio, with a small `describe`/`it`/`expect` helper.
 
+**How agents prove their work:**
+- **Feature map:** every player-facing mechanic gets a file in `design/<game>/features/` that says how a player reaches it, how to drive it through robloxstudio-mcp, and what end state proves it. The builder writes it in the same change as the code; QA drives the core loop from it. The `verify-game` skill holds the recipe: a read-only health check (right Studio, Rojo synced, test DataStore set), start, drive as a player, evidence, cleanup.
+- **Only proven review findings block:** the code reviewer must attach a repro to every Critical or High finding (the exact remote call and the server value that shows the damage, or a failing test). QA runs it; findings that don't reproduce are logged, not fixed.
+- **Numbers come with their method:** performance and other measured claims follow `measured-tuning`: a fixed recipe, repeats, what limits the number, one change per step, and what wasn't checked on a real phone.
+
 **Checks:** `wally install`, then `stylua --check src tests`, `selene src`, `lune run test`, a strict `luau-lsp analyze` and `rojo build`. The exact commands are in `AGENTS.md`; CI runs them all on every push.
 
 ## Customizing
@@ -199,6 +204,15 @@ studio-profile.md    your studio's rules, plus how tests swap the DataStore and 
 - **Add or change an agent:** edit `team/agents/` (copy an existing file as a template; give it a seat from `team/team.json` or add one), then run `node scripts/harness.mjs`.
 - **Add a skill:** put `<name>/SKILL.md` in `.agents/skills/`, add the name to the `skills:` list of the agents that need it, and rerun `node scripts/harness.mjs`. To add a skill pack, list it in `skills.manifest.json` and run the sync.
 - **Studio rules:** `studio-profile.md` overrides the skills wherever it is stricter.
+
+## Using it with pstack
+
+If you already use [pstack](https://github.com/cursor/plugins/tree/main/pstack) for engineering work (Cursor, Claude Code, omp), you can keep it on for this project. Two rules keep them from getting in each other's way:
+
+- **The producer runs the game, pstack runs the code.** Start game sessions with the producer instructions in `AGENTS.md`, not `/poteto-mode`: pstack's playbooks don't know the H1-H3 checkpoints, the design stages or Studio, and two orchestrators in one session fight over the todo list and the subagents. Use `/poteto-mode` (feature, bug fix, perf, refactoring playbooks) for engineering work inside a slice, or for repo work outside the game pipeline.
+- **The design docs stay.** pstack prefers code over plans; a game still needs `GAME-DESIGN.md` and `TECH-PLAN.md`, because the fun can't be specified in code.
+
+`verify-game`, the reviewer's repro rule and `measured-tuning` are game versions of pstack's `create-verification-skill`, `interrogate` and `hillclimb`/`explain-the-number`, written for Studio so they work in every supported coding agent, with or without pstack.
 
 ## Troubleshooting
 
@@ -216,6 +230,7 @@ studio-profile.md    your studio's rules, plus how tests swap the DataStore and 
 
 - Skills by [TabooHarmony](https://github.com/TabooHarmony/roblox-brain), [PieLord757](https://github.com/PieLord757/roblox-game-development) and [RoDesignerAI](https://github.com/RoDesignerAI/roblox-skills), all MIT-licensed; licences are in `third_party/skills/`.
 - Studio connection by [chrrxs/robloxstudio-mcp](https://github.com/chrrxs/robloxstudio-mcp).
+- `verify-game`, `measured-tuning` and the reviewer's repro rule adapt ideas from [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan (MIT; licence in `third_party/skills/pstack.LICENSE`).
 - Built on [Rojo](https://rojo.space/), [ProfileStore](https://github.com/MadStudioRoblox/ProfileStore) and [Lune](https://lune-org.github.io/docs).
 
 ## License

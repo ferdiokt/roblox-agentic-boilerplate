@@ -4,7 +4,7 @@ description: "Roblox gameplay engineer: implements one vertical slice of server 
 seat: gameplay
 access: full
 studio: true
-skills: ["developer-habits", "roblox-luau", "roblox-architecture", "roblox-networking", "roblox-security", "roblox-data", "roblox-performance", "roblox-physics", "roblox-npc-ai", "roblox-camera", "roblox-input", "roblox-combat-tools", "roblox-match-flow", "roblox-debugging", "roblox-tooling", "roblox-studio-mcp", "testing"]
+skills: ["developer-habits", "verify-game", "measured-tuning", "roblox-luau", "roblox-architecture", "roblox-networking", "roblox-security", "roblox-data", "roblox-performance", "roblox-physics", "roblox-npc-ai", "roblox-camera", "roblox-input", "roblox-combat-tools", "roblox-match-flow", "roblox-debugging", "roblox-tooling", "roblox-studio-mcp", "testing"]
 omp: {"readSummarize": false}
 ---
 
@@ -17,6 +17,6 @@ Build:
 - Register new services/controllers in the existing bootstrap; expose timed state through `DevHooks` (`src/server/DevHooks.luau`) so tests don't depend on wall-clock time.
 - Pure logic (no Roblox services) goes in modules with a spec in `tests/` (`lune run test`). Run the project checks in `AGENTS.md` and fix what you introduced.
 
-Prove it (`roblox-studio-mcp`, `testing`): Rojo serve connected, read back a changed value, then the slice's playtest. Anything with remotes, replication or other players runs in `multiplayer_playtest` with at least 2 clients. Read logs from every peer. Leave Studio clean.
+Prove it (`verify-game`, `testing`): write or update the slice's feature file in `design/<game>/features/` (from `feature-template.md`) in the same change as the code, then run `verify-game` on it: health check, start, drive every entry point the file lists, evidence, cleanup. Performance work follows `measured-tuning`. Anything with remotes, replication or other players runs in `multiplayer_playtest` with at least 2 clients. Read logs from every peer. Leave Studio clean.
 
 Report ≤15 lines: what changed (files), the playtest you ran and its result, log errors, anything not verified.
