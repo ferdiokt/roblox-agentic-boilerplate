@@ -1,18 +1,20 @@
 <#
 .SYNOPSIS
-  Initializes a project created from the Roblox omp boilerplate. Safe to run again.
+  Initializes a project created from the Roblox agent-team boilerplate. Safe to run again.
 
 .DESCRIPTION
-  1. Checks prerequisites (git, Node.js 20+, Rokit; warns if omp is missing).
+  1. Checks prerequisites (git, Node.js 20+, Rokit).
   2. Sets the project id in default.project.json and, if given, the DataStore name.
-  3. Installs the pinned toolchain (rokit install) and vendored skills if any are missing.
-  4. Installs the Rojo and robloxstudio-mcp Studio plugins.
-  5. Runs git init if needed (never commits).
-  6. Runs the format, lint and build checks.
+  3. Installs the pinned toolchain (rokit install), Wally packages, Luau type definitions,
+     and vendored skills if any are missing.
+  4. Writes the agent files for your coding agents (scripts/harness.mjs).
+  5. Installs the Rojo and robloxstudio-mcp Studio plugins.
+  6. Runs git init if needed (never commits).
+  7. Runs the format, lint, test, type and build checks.
 
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File scripts\init.ps1
-  powershell -ExecutionPolicy Bypass -File scripts\init.ps1 -ProjectId tower-heist -DataStoreName TowerHeist_v1
+  powershell -ExecutionPolicy Bypass -File scripts\init.ps1 -ProjectId tower-heist -DataStoreName TowerHeist_v1 -Harness claude,codex
 #>
 [CmdletBinding()]
 param(
@@ -20,6 +22,8 @@ param(
 	[string]$ProjectId,
 	# Live DataStore name in src/server/ServerConfig.luau. Default: leave as is.
 	[string]$DataStoreName,
+	# Coding agents to write files for: omp, claude, codex, cursor, antigravity, opencode, or all. Default: the last choice (first run: all).
+	[string[]]$Harness,
 	[switch]$SkipTools,
 	[switch]$SkipPlugins,
 	[switch]$SkipChecks
@@ -47,7 +51,7 @@ function Edit-File($path, $pattern, $replacement) {
 	return $false
 }
 
-foreach ($f in 'default.project.json', 'rokit.toml', 'skills.manifest.json', '.omp\config.yml') {
+foreach ($f in 'default.project.json', 'rokit.toml', 'skills.manifest.json', 'team\team.json') {
 	if (-not (Test-Path (Join-Path $Root $f))) { Fail "$f not found: run this from a copy of the boilerplate (scripts\init.ps1)" }
 }
 
@@ -61,7 +65,6 @@ Ok "node $(node --version)"
 if (-not $SkipTools -and -not (Has rokit)) {
 	Fail 'Rokit not found: install it from https://github.com/rojo-rbx/rokit, open a new terminal, rerun'
 }
-if (Has omp) { Ok 'omp found' } else { Warn 'omp not found on PATH: install it before starting the agents' }
 
 Step 'Project identity'
 if (-not $ProjectId) {
@@ -87,8 +90,21 @@ if (-not $SkipTools) {
 	Ok 'rojo, selene, stylua, wally, luau-lsp, lune installed'
 }
 
+Step 'Packages and type definitions'
+if (Has wally) {
+	Run wally @('install')
+	Ok 'wally install'
+} elseif ($SkipChecks) {
+	Warn 'wally not found: run rokit install, then wally install (the build needs ServerPackages)'
+} else { Fail 'wally not found: run rokit install (or pass -SkipChecks); the build needs ServerPackages' }
+# Matches the pinned luau-lsp; downloaded every run so a version bump in rokit.toml refreshes it.
+$lspVersion = [regex]::Match([IO.File]::ReadAllText((Join-Path $Root 'rokit.toml')), 'luau-lsp@([\d.]+)').Groups[1].Value
+Invoke-WebRequest -UseBasicParsing -OutFile (Join-Path $Root 'globalTypes.d.luau') `
+	"https://raw.githubusercontent.com/JohnnyMorganz/luau-lsp/$lspVersion/scripts/globalTypes.d.luau"
+Ok "Roblox type definitions (luau-lsp $lspVersion)"
+
 Step 'Skills'
-$skillsDir = Join-Path $Root '.omp\skills'
+$skillsDir = Join-Path $Root '.agents\skills'
 $ownedPath = Join-Path $skillsDir '.vendored.json'
 $missing = @()
 if (Test-Path $ownedPath) {
@@ -102,14 +118,18 @@ if (-not (Test-Path $ownedPath) -or $missing.Count -gt 0) {
 	Ok "$(@($owned.PSObject.Properties).Count) vendored skills present"
 }
 if (-not (Test-Path (Join-Path $skillsDir 'roblox-studio-mcp\SKILL.md'))) {
-	Warn '.omp\skills\roblox-studio-mcp is missing: copy it from the boilerplate (it is authored, not vendored)'
+	Warn '.agents\skills\roblox-studio-mcp is missing: copy it from the boilerplate (it is authored, not vendored)'
 }
+
+Step 'Agent files (scripts/harness.mjs)'
+Run node (@('scripts/harness.mjs') + @($Harness | ForEach-Object { $_ -split ',' } | Where-Object { $_ }))
 
 if (-not $SkipPlugins) {
 	Step 'Studio plugins'
 	Run rojo @('plugin', 'install')
 	Ok 'Rojo plugin'
-	Run npx @('-y', '@chrrxs/robloxstudio-mcp@latest', '--install-plugin')
+	$mcpPackage = node -p "require('./team/team.json').mcpServers.robloxstudio.args.find(a => a.startsWith('@chrrxs/'))"
+	Run npx @('-y', $mcpPackage, '--install-plugin')
 	Ok 'robloxstudio-mcp plugin'
 }
 
@@ -124,10 +144,15 @@ if (-not (git config user.email)) { Warn 'git identity not set: git config --glo
 
 if (-not $SkipChecks) {
 	Step 'Checks'
-	Run stylua @('--check', 'src')
-	Ok 'stylua --check src'
+	Run stylua @('--check', 'src', 'tests')
+	Ok 'stylua --check src tests'
 	Run selene @('src')
 	Ok 'selene src'
+	Run lune @('run', 'test')
+	Ok 'lune run test'
+	Run rojo @('sourcemap', 'default.project.json', '-o', 'sourcemap.json')
+	Run luau-lsp @('analyze', '--platform', 'roblox', '--defs', 'globalTypes.d.luau', '--sourcemap', 'sourcemap.json', '--ignore', '**/ServerPackages/**', 'src')
+	Ok 'luau-lsp analyze'
 	$out = Join-Path ([IO.Path]::GetTempPath()) "$ProjectId-init-check.rbxl"
 	Run rojo @('build', '-o', $out)
 	Remove-Item $out -ErrorAction SilentlyContinue
@@ -140,7 +165,9 @@ Write-Host @"
     2. rojo serve        then click Connect in the Rojo plugin.
     3. Fill in the TODOs in studio-profile.md.
     4. Optional: set ROBLOX_OPEN_CLOUD_API_KEY (and ROBLOX_CREATOR_GROUP_ID or ROBLOX_CREATOR_USER_ID)
-       before starting omp, for products, settings and uploads.
-    5. omp             the robloxstudio MCP starts from .omp\mcp.json; wait for the plugin to show Connected.
-    6. Models per agent: .omp\config.yml (modelRoles).
+       before starting your coding agent, for products, settings and uploads.
+    5. Start your coding agent here (omp, claude, codex, cursor, agy, opencode); it starts the robloxstudio MCP.
+       Codex reads the project config only once you trust the project (it asks; headless: codex exec --trust).
+       Wait for the Studio plugin to show Connected.
+    6. Models per agent: team\team.json (seats), then node scripts/harness.mjs.
 "@

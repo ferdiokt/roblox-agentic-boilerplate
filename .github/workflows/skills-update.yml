@@ -1,0 +1,34 @@
+name: Skill updates
+
+# Monthly: opens (or refreshes) one issue when a vendored skill pack has newer commits upstream.
+# Updating stays a reviewed change: run `node scripts/sync-skills.mjs --update`, read the diff, commit.
+on:
+  schedule:
+    - cron: "0 6 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare pinned skill packs with upstream
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node scripts/sync-skills.mjs --outdated > outdated.md
+          if [ ! -s outdated.md ]; then echo "All skill packs are current."; exit 0; fi
+          {
+            echo "These vendored skill packs have newer commits upstream:"
+            echo
+            cat outdated.md
+            echo
+            echo 'To update: `node scripts/sync-skills.mjs --update`, review the diff under `.agents/skills/`, run the checks, commit.'
+          } > body.md
+          title="Skill packs have upstream updates"
+          number=$(gh issue list --state open --search "in:title \"$title\"" --json number --jq '.[0].number')
+          if [ -n "$number" ]; then gh issue edit "$number" --body-file body.md; else gh issue create --title "$title" --body-file body.md; fi

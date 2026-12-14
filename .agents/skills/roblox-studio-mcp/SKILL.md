@@ -5,14 +5,14 @@ description: "Use when inspecting, running, playtesting, profiling or screenshot
 
 # Roblox Studio MCP (chrrxs/robloxstudio-mcp)
 
-This project talks to Studio through **`robloxstudio`** (`@chrrxs/robloxstudio-mcp`, configured in `.omp/mcp.json`), not Roblox's built-in Studio MCP. Its tools appear as `mcp__robloxstudio_<tool>`. The live tool list wins over this file. Bug-hunt method: `roblox-debugging`. Test process: `testing`.
+This project talks to Studio through **`robloxstudio`** (`@chrrxs/robloxstudio-mcp`, defined once in `team/team.json`), not Roblox's built-in Studio MCP. This file uses the plain tool names; your coding agent prefixes them (`mcp__robloxstudio__capture_screenshot` in Claude Code, `mcp__robloxstudio_capture_screenshot` in omp, `robloxstudio_capture_screenshot` in OpenCode). The live tool list wins over this file. Bug-hunt method: `roblox-debugging`. Test process: `testing`.
 
 ## Setup
 
-1. omp starts the server from `.omp/mcp.json` (`npx -y @chrrxs/robloxstudio-mcp@latest --auto-install-plugin`); the first start installs the Studio plugin.
+1. Your coding agent starts the server from the MCP config `scripts/harness.mjs` wrote for it (`npx -y @chrrxs/robloxstudio-mcp@<pinned> --auto-install-plugin`); the first start installs the Studio plugin.
 2. Fully close and reopen Studio. The plugin panel must say **Connected**.
 3. Plugin and server versions must match. After an upgrade: close every MCP client using the old version, restart, reopen Studio. `GET http://localhost:58741/health` shows the port owner's `serverVersion`.
-4. Open Cloud tools (`manage_monetization`, `manage_experience`, `upload_asset`, place versions) need `ROBLOX_OPEN_CLOUD_API_KEY` in the environment omp starts from. Give the key only the scopes an agent may use: the agent can use every one.
+4. Open Cloud tools (`manage_monetization`, `manage_experience`, `upload_asset`, place versions) need `ROBLOX_OPEN_CLOUD_API_KEY` in the environment your coding agent starts from. Give the key only the scopes an agent may use: the agent can use every one.
 
 ## Rojo owns the code
 
@@ -114,3 +114,9 @@ Some installed skills were written for Roblox's built-in Studio MCP. Translate:
 | `http_get` on docs | `get_roblox_docs` |
 | `list_roblox_skills`, `get_roblox_skill`, "built-in skill `rbx-…`" | `get_roblox_skills` |
 | "No multi-client tool" | `multiplayer_playtest` exists here: use it |
+| `character_navigation` | not available: `eval_client_runtime` with `Humanoid:MoveTo` (and `MoveToFinished`) walks the character |
+| `generate_animation` | not available: use an existing animation asset or author one in Studio's Animation Editor; record the gap |
+| `generate_material`, `generate_texture`, `generate_scene`, `wait_job_finished` | not available: `generate_model`, Creator Store assets, or Blender (`roblox-blender-export`) |
+| `save_place` | not available: code is saved by git, the map by `export_rbxm` to `assets/`; ask the user to save the place in Studio at a checkpoint |
+| `Roblox_Studio` server (`mcp__Roblox_Studio__…`) | the `robloxstudio` server; same translations as above |
+| "load built-in skill `rbx-…` with the `skill` tool" | `get_roblox_skills` |

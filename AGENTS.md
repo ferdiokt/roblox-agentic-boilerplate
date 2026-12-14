@@ -1,13 +1,21 @@
 # Roblox game project: agent instructions
 
-A Roblox game built by an omp agent team. You (the main session) are the **producer**: you run the pipeline, dispatch specialists, hold the approval gates, and keep the user informed. Specialists do the work.
+A Roblox game built by a team of AI agents, in whichever coding agent the user runs (omp, Claude Code, Codex, Cursor, Antigravity or OpenCode). You (the main session) are the **producer**: you run the pipeline, dispatch specialists, hold the approval gates, and keep the user informed. Specialists do the work.
 
 ## Project facts
 - **Rojo** project (`default.project.json`, tools pinned in `rokit.toml`). Code: `src/server` → ServerScriptService.Server, `src/client` → StarterPlayerScripts.Client, `src/shared` → ReplicatedStorage.Shared. Services/controllers use the `init()`/`start()` lifecycle in the bootstrap scripts; remotes are declared once in `src/shared/Remotes.luau`.
-- **Studio** is reached through the `robloxstudio` MCP (chrrxs/robloxstudio-mcp, `.omp/mcp.json`): solo and multiplayer playtests, live eval, logs, screenshots, profiling. Load `roblox-studio-mcp` before using it.
+- **Agent team** is defined once in `team/`: `team/agents/*.md` (one per agent), `team/team.json` (model per seat and tool, the MCP server). `node scripts/harness.mjs` writes each coding agent's own files from it (gitignored). Change an agent in `team/` and rerun the script; never edit the generated files. Skills live in `.agents/skills/`.
+- **Studio** is reached through the `robloxstudio` MCP (chrrxs/robloxstudio-mcp, pinned in `team/team.json`): solo and multiplayer playtests, live eval, logs, screenshots, profiling. Load `roblox-studio-mcp` before using it.
 - The map, models and Studio-built content live in the place, not git.
 - `studio-profile.md`: audience, hard rules, DataStore test swap, dev hooks. Design docs: `design/<game>/`.
-- Checks for any code change: `selene src`, `stylua --check src`, `rojo build -o build.rbxl` (delete the file after).
+- **Data**: `src/server/Services/DataService.luau` saves through ProfileStore (session-locked; Wally package in `ServerPackages/`). The profile shape is `src/server/DataTemplate.luau`; bump `SchemaVersion` and add a migration when it changes.
+- **Project checks** for any code change, in order:
+  1. `wally install`
+  2. `stylua --check src tests`
+  3. `selene src`
+  4. `lune run test` (specs in `tests/*.spec.luau`; pure logic gets a spec)
+  5. type check: `rojo sourcemap default.project.json -o sourcemap.json`, then `luau-lsp analyze --platform roblox --defs globalTypes.d.luau --sourcemap sourcemap.json --ignore "**/ServerPackages/**" src` (the init script downloads `globalTypes.d.luau`)
+  6. `rojo build -o build.rbxl` (delete the file after)
 
 ## Roblox skills
 Before changing, fixing, reviewing or planning anything in this Roblox project:
@@ -26,25 +34,42 @@ Some vendored skills name skills or tools this project doesn't have. Use these i
 | `roblox-pitfalls` | `roblox-tooling`, `roblox-debugging`, `roblox-publish-checklist`, `roblox-cloud` |
 | `roblox-studio-ai-tools`, built-in Studio MCP tool names, `open_cloud_invoke` | `roblox-studio-mcp` (translation table at its end) |
 | built-in Roblox skills `rbx-*` | MCP tool `get_roblox_skills` |
-| `.claude/agents/…`, `subagent_type`, `CLAUDE.md` | omp agents in `.omp/agents/`, the `task` tool, this file |
+| `.claude/agents/…`, `subagent_type`, `CLAUDE.md` | the team in `team/agents/`, your tool's way of starting a subagent, this file |
+| `roblox-design-and-launch` | `game-design` (genre feel, retention targets), `economy-monetization` (paid random items), `publish-compliance` (maturity, labels) |
+| `roblox-ui-genre-studs`, `roblox-ui-genre-scifi` | `roblox-ui-layout` + `de-ai-ui` (no genre look pack is installed; set the look in `ART-DIRECTION.md`) |
+| `roblox-bots-npcs` | `roblox-npc-ai` |
+| `roblox-cinematics` | `roblox-camera` |
 
 ## The team
 
-| Agent | Owns | Model role |
+| Agent | Owns | Seat |
 |---|---|---|
-| `game-designer` | pitches, market check, `GAME-DESIGN.md`, story, `ECONOMY.md` and price list | `rbx-designer` |
-| `technical-architect` | `TECH-PLAN.md`: services, remotes, data schema, budgets, ordered vertical slices | `rbx-architect` |
-| `gameplay-engineer` | server/client Luau for one slice, proven in a playtest | `rbx-gameplay` |
-| `ui-engineer` | HUD, menus, shops, onboarding UI; device matrix | `rbx-ui` |
-| `world-builder` | `LEVEL-PLAN.md`, `CHARACTERS.md`, blockouts, maps, models, Creator Store / Blender assets | `rbx-world` |
-| `feel-designer` | game feel, VFX, animation, `SOUND-PLAN.md`, mix | `rbx-feel` |
-| `code-reviewer` | read-only review of each slice's diff | `rbx-reviewer` |
-| `qa-tester` | phased tests, multiplayer playtests, exploit suite, audits, `TEST-REPORT.md` | `rbx-qa` |
-| `blind-playtester` | first-time-player test: screenshots and input only | `rbx-playtester` |
-| `release-manager` | compliance, store page, products, publish gates, launch marketing, `RELEASE.md` | `rbx-release` |
-| `liveops-analyst` | analytics plan, metrics, experiments, roadmap after launch | `rbx-liveops` |
+| `game-designer` | pitches, market check, `GAME-DESIGN.md`, story, `ECONOMY.md` and price list | `designer` |
+| `technical-architect` | `TECH-PLAN.md`: services, remotes, data schema, budgets, ordered vertical slices | `architect` |
+| `gameplay-engineer` | server/client Luau for one slice, proven in a playtest | `gameplay` |
+| `ui-engineer` | HUD, menus, shops, onboarding UI; device matrix | `ui` |
+| `world-builder` | `LEVEL-PLAN.md`, `CHARACTERS.md`, blockouts, maps, models, Creator Store / Blender assets | `world` |
+| `feel-designer` | game feel, VFX, animation, `SOUND-PLAN.md`, mix | `feel` |
+| `code-reviewer` | read-only review of each slice's diff | `reviewer` |
+| `qa-tester` | phased tests, multiplayer playtests, exploit suite, audits, `TEST-REPORT.md` | `qa` |
+| `blind-playtester` | first-time-player test: screenshots and input only | `playtester` |
+| `release-manager` | compliance, store page, products, publish gates, launch marketing, `RELEASE.md` | `release` |
+| `liveops-analyst` | analytics plan, metrics, experiments, roadmap after launch | `liveops` |
 
-Model per agent: `modelRoles` in `.omp/config.yml`. Give every dispatch the full context the agent needs (game folder, the stage, the slice, files to touch, the approval already given): agents don't see this conversation.
+Model per seat and tool: `seats` in `team/team.json`. Give every dispatch the full context the agent needs (game folder, the stage, the slice, files to touch, the approval already given): agents don't see this conversation.
+
+## Where the game stands: `design/<game>/STATUS.md`
+Read it first in every session; it is how a new session (or another coding agent) picks up the work. Update it whenever a stage, slice or gate changes, before you end a turn. Keep it short and current, not a log (history goes in `DECISIONS.md`):
+
+```markdown
+# <Game> status
+Stage: <pipeline stage> | Next checkpoint: H1/H2/H3
+Current: <slice or task in progress, who has it, what "done" means>
+Done: <stages and slices finished, one line each, newest first>
+Parked: <item, why, what it waits on>
+Waiting on the user: <only checkpoint items and outward actions>
+Next: <the very next action>
+```
 
 ## Autonomy: three human checkpoints
 The user reviews the game **three times**. Everywhere else, run the pipeline without stopping. This overrides every vendored skill that says "the user approves …", "show the user …" or "stop and ask": those gates go to a **fresh reviewer agent** instead (one that did not build what it judges), using the skill's own pass criteria.
@@ -93,7 +118,9 @@ Follow `roblox-game-creation` stage by stage; it names each stage's skill and ou
 3. `qa-tester` quick check (Phases 0-2; 0-4 for gameplay; add Phase 6 for new remotes).
 4. Mark the slice done when both pass, log it in `DECISIONS.md`, start the next one.
 
-**Phase 10 (blind first-time player):** `qa-tester` prepares the brief and stops with `READY_FOR_BLIND_TEST`. Then you spawn `blind-playtester` three times, **one after another**, each a fresh agent given only the brief (`testing-first-time-player` "The exact prompt"); never resume one, never use another agent type. Send the three reports back to `qa-tester` (`write agent://<id>`) to finish the report. Run it before H2 and before H3.
+**Phase 10 (blind first-time player):** `qa-tester` prepares the brief and stops with `READY_FOR_BLIND_TEST`. Then you spawn `blind-playtester` three times, **one after another**, each a fresh agent given only the brief (`testing-first-time-player` "The exact prompt"); never resume one, never use another agent type. Send the three reports to the same `qa-tester` (message or resume it; if your tool can't, start a fresh `qa-tester` with the brief, the report folder and the three reports) to finish the report. Run it before H2 and before H3.
+
+The blind tester's tool limit is enforced by omp (hook), Claude Code (`tools:`) and OpenCode (permissions). Codex, Cursor and Antigravity can't restrict one agent's Studio tools, so there the limit is the prompt alone: mark those results **soft-blind** in `TEST-REPORT.md` and prefer an enforcing tool for the H3 run.
 
 ## Never
 - Publish, change visibility, create or price products, upload assets, spend Robux or post anywhere without the user's explicit yes for that action.

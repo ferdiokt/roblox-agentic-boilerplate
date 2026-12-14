@@ -11,3 +11,18 @@ ServerPackages/
 DevPackages/
 node_modules/
 .env
+globalTypes.d.luau
+# Coding-agent files written by scripts/harness.mjs from team/ (regenerate: node scripts/harness.mjs)
+.harness.json
+/.omp/agents/
+/.omp/config.yml
+/.omp/mcp.json
+/CLAUDE.md
+/.claude/
+/.mcp.json
+/.codex/
+/.cursor/
+/.agents/agents/
+/.agents/mcp_config.json
+/.opencode/
+/opencode.json

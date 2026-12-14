@@ -49,7 +49,7 @@ Rojo (version pinned in `rokit.toml`). Run `rojo serve` in the repo root and con
 `workspace` attribute **`ProjectId`**, set by Rojo from `default.project.json` (rename `roblox-game` to your game's id). Confirm it with `execute_luau` (`return workspace:GetAttribute("ProjectId")`) before any write when more than one Studio is open.
 
 ## DataStore name and the test swap
-- The live name is `DataStoreName` in `src/server/ServerConfig.luau`. All code gets the store through `DataService.getStore()`.
+- The live name is `DataStoreName` in `src/server/ServerConfig.luau`. Player saves go through `DataService` (ProfileStore, `DataService.get(player)` / `DataService.onLoaded`); nothing else opens a DataStore by name. The data shape is `src/server/DataTemplate.luau`.
 - **Swap (edit mode, before Play):** `execute_luau` → `game:GetService("ServerStorage"):SetAttribute("DataStoreOverride", "<Game>_test<unix time>")`.
 - **Verify (in Play):** `eval_server_runtime` → `return require(game.ServerScriptService.Server.Services.DataService).getStoreName()` must return the test name. If not, stop.
 - **Restore (edit mode, end of every run):** `execute_luau` → `game:GetService("ServerStorage"):SetAttribute("DataStoreOverride", nil)`, then confirm `getStoreName()` returns the live name.

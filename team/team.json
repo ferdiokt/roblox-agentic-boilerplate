@@ -1,0 +1,26 @@
+{
+  "$comment": "The agent team, independent of the coding agent you use. scripts/harness.mjs turns this file, team/agents/*.md and .agents/skills into each tool's own files. Edit here, then rerun `node scripts/harness.mjs`.",
+  "seats": {
+    "$comment": "Model per seat and tool. inherit = the model of the session that starts the agent. omp: a role (@slow, @default, @vision...) or provider/model[:thinking]. claude: opus, sonnet, haiku, a full model id or inherit. codex: {model?, effort?}; effort is low, medium, high or xhigh. cursor: a model id (brackets for options, e.g. claude-opus-5[effort=high]) or inherit. antigravity: pro, flash or inherit. opencode: provider/model#variant or inherit.",
+    "designer": { "omp": "@slow", "claude": "opus", "codex": { "effort": "high" }, "cursor": "inherit", "antigravity": "pro", "opencode": "inherit" },
+    "architect": { "omp": "@slow", "claude": "opus", "codex": { "effort": "high" }, "cursor": "inherit", "antigravity": "pro", "opencode": "inherit" },
+    "reviewer": { "omp": "@slow", "claude": "opus", "codex": { "effort": "high" }, "cursor": "inherit", "antigravity": "pro", "opencode": "inherit" },
+    "gameplay": { "omp": "@default", "claude": "inherit", "codex": { "effort": "medium" }, "cursor": "inherit", "antigravity": "inherit", "opencode": "inherit" },
+    "ui": { "omp": "@default", "claude": "inherit", "codex": { "effort": "medium" }, "cursor": "inherit", "antigravity": "inherit", "opencode": "inherit" },
+    "world": { "omp": "@default", "claude": "inherit", "codex": { "effort": "medium" }, "cursor": "inherit", "antigravity": "inherit", "opencode": "inherit" },
+    "feel": { "omp": "@default", "claude": "inherit", "codex": { "effort": "medium" }, "cursor": "inherit", "antigravity": "inherit", "opencode": "inherit" },
+    "qa": { "omp": "@default", "claude": "inherit", "codex": { "effort": "medium" }, "cursor": "inherit", "antigravity": "inherit", "opencode": "inherit" },
+    "playtester": { "omp": "@vision", "claude": "inherit", "codex": { "effort": "medium" }, "cursor": "inherit", "antigravity": "inherit", "opencode": "inherit" },
+    "release": { "omp": "@default", "claude": "inherit", "codex": { "effort": "medium" }, "cursor": "inherit", "antigravity": "inherit", "opencode": "inherit" },
+    "liveops": { "omp": "@default", "claude": "inherit", "codex": { "effort": "medium" }, "cursor": "inherit", "antigravity": "inherit", "opencode": "inherit" }
+  },
+  "mcpServers": {
+    "robloxstudio": {
+      "command": "npx",
+      "args": ["-y", "@chrrxs/robloxstudio-mcp@3.7.0", "--auto-install-plugin"],
+      "forwardEnv": ["ROBLOX_OPEN_CLOUD_API_KEY", "ROBLOX_CREATOR_GROUP_ID", "ROBLOX_CREATOR_USER_ID"]
+    }
+  },
+  "studioServer": "robloxstudio",
+  "blindTools": ["capture_screenshot", "simulate_mouse_input", "simulate_keyboard_input"]
+}

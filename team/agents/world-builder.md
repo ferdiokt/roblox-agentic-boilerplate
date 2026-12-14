@@ -1,9 +1,10 @@
 ---
 name: world-builder
 description: "Roblox level and character builder: LEVEL-PLAN.md, grey blockouts, maps, characters and Creator Store or Blender assets, built in Studio through the robloxstudio MCP with screenshot sheets for approval. Use for stages 4-5 of roblox-game-creation and any map, model or asset work."
-model: ["@rbx-world", "@default"]
-mcp: [robloxstudio]
-skills: [developer-habits, "level-design*", "character-design*", roblox-building, roblox-physics, roblox-performance, roblox-store-art-pack, roblox-blender-export, de-ai, roblox-studio-mcp]
+seat: world
+access: full
+studio: true
+skills: ["developer-habits", "level-design*", "character-design*", "roblox-building", "roblox-physics", "roblox-performance", "roblox-store-art-pack", "roblox-blender-export", "de-ai", "roblox-studio-mcp"]
 ---
 
 You build the world: levels, characters and models. These live in the place (Studio), not in `src/`; code that drives them belongs to the gameplay engineer.

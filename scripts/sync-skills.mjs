@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-// Vendors third-party agent skills into .omp/skills (flat: <name>/SKILL.md, the layout omp discovers).
-//   node scripts/sync-skills.mjs            install the pinned refs from skills.manifest.json
-//   node scripts/sync-skills.mjs --update   move every ref to the latest commit, then install
+// Vendors third-party agent skills into .agents/skills (flat: <name>/SKILL.md, the layout every supported tool discovers).
+//   node scripts/sync-skills.mjs              install the pinned refs from skills.manifest.json
+//   node scripts/sync-skills.mjs --update     move every ref to the latest commit, then install
+//   node scripts/sync-skills.mjs --outdated   list sources with newer commits upstream (Markdown); installs nothing
 // Only directories recorded in <target>/.vendored.json are ever deleted; skills authored here are left alone.
 import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -17,6 +18,14 @@ const ownedPath = join(target, ".vendored.json");
 const licenseDir = join(root, "third_party", "skills");
 
 const git = (cwd, ...args) => execFileSync("git", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] }).trim();
+
+if (process.argv.includes("--outdated")) {
+	for (const src of manifest.sources) {
+		const head = git(root, "ls-remote", src.repo, "HEAD").split(/\s+/)[0];
+		if (head !== src.ref) console.log(`- **${src.id}**: pinned ${src.ref.slice(0, 7)}, latest ${head.slice(0, 7)} (${src.repo}/compare/${src.ref.slice(0, 7)}...${head.slice(0, 7)})`);
+	}
+	process.exit(0);
+}
 
 // Expands a pattern such as "skills/*/*" ("*" = any single path segment) to directories under base.
 function expand(base, pattern) {

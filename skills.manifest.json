@@ -1,6 +1,6 @@
 {
-  "$comment": "Third-party skills vendored into .omp/skills by scripts/sync-skills.mjs. `ref` pins a commit; `node scripts/sync-skills.mjs --update` moves every ref to the repo's latest commit. Skills authored in this repo (not listed here) are never touched by the sync.",
-  "target": ".omp/skills",
+  "$comment": "Third-party skills vendored into .agents/skills by scripts/sync-skills.mjs. `ref` pins a commit; `node scripts/sync-skills.mjs --update` moves every ref to the repo's latest commit. Skills authored in this repo (not listed here) are never touched by the sync.",
+  "target": ".agents/skills",
   "sources": [
     {
       "id": "roblox-brain",

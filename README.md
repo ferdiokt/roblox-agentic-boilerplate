@@ -2,12 +2,12 @@
 
 [![CI](https://github.com/ferdiokt/roblox-agentic-boilerplate/actions/workflows/ci.yml/badge.svg)](https://github.com/ferdiokt/roblox-agentic-boilerplate/actions/workflows/ci.yml)
 
-A starter project for making Roblox games with a team of AI agents in [omp (Oh My Pi)](https://github.com/can1357/oh-my-pi). You describe a game, and the agents carry it from pitch to design, code, playtests and a release checklist. You review it three times along the way.
+A starter project for making Roblox games with a team of AI agents, in the coding agent you already use: [Claude Code](https://code.claude.com), [Codex](https://developers.openai.com/codex), [Cursor](https://cursor.com), [Antigravity](https://antigravity.google), [omp](https://github.com/can1357/oh-my-pi) or [OpenCode](https://opencode.ai). You describe a game, and the agents carry it from pitch to design, code, playtests and a release checklist. You review it three times along the way.
 
-- **11 specialist agents**: designer, architect, gameplay and UI engineers, world builder, feel designer, code reviewer, QA, a blind playtester, release manager and live-ops analyst. Each runs on the model you choose.
-- **76 Roblox skills**, picked from three community skill packs. Each agent only loads the skills for its job.
+- **11 specialist agents**: designer, architect, gameplay and UI engineers, world builder, feel designer, code reviewer, QA, a blind playtester, release manager and live-ops analyst. Each runs on the model you choose. They are defined once in `team/` and generated for each coding agent.
+- **76 Roblox skills**, picked from three community skill packs, in the shared `.agents/skills/` format. Each agent is told which skills its job needs.
 - **Real Studio testing** through [robloxstudio-mcp](https://github.com/chrrxs/robloxstudio-mcp): solo and multiplayer playtests, live server and client inspection, screenshots, device and network simulation, profiling.
-- **A Rojo code base** ready for agents: services and controllers, one list of remotes, Studio-only test hooks, and a DataStore switch so playtests never touch real player data.
+- **A Rojo code base** ready for agents: services and controllers, one list of remotes, session-locked saves with ProfileStore, Studio-only test hooks, a DataStore switch so playtests never touch real player data, unit tests and a strict type check in CI.
 - **Human approval** before anything that costs money or goes public.
 
 > [!NOTE]
@@ -15,7 +15,7 @@ A starter project for making Roblox games with a team of AI agents in [omp (Oh M
 
 ## How it works
 
-The omp session you talk to is the **producer**. It follows the stages in the `roblox-game-creation` skill, hands each stage to a specialist, has a separate agent review the result, and only stops for you at three checkpoints.
+The session you talk to is the **producer**. It follows the stages in the `roblox-game-creation` skill, hands each stage to a specialist, has a separate agent review the result, and only stops for you at three checkpoints.
 
 ```mermaid
 flowchart LR
@@ -42,10 +42,10 @@ Agents never publish, change visibility, create products or prices, upload asset
 ## Requirements
 
 - Windows, macOS or Linux. Roblox Studio has no Linux build, so on Linux Studio runs under Wine ([robloxstudio-mcp's Wine notes](https://github.com/chrrxs/robloxstudio-mcp/blob/main/docs/configuration.md#native-linux-with-wine)).
-- [omp](https://github.com/can1357/oh-my-pi), with at least one model provider set up
+- A coding agent with subagents: Claude Code, Codex, Cursor, Antigravity, omp or OpenCode (see [Supported coding agents](#supported-coding-agents))
 - [Roblox Studio](https://create.roblox.com/)
 - [Rokit](https://github.com/rojo-rbx/rokit), which installs Rojo, Selene, StyLua, Wally, luau-lsp and Lune
-- [Node.js](https://nodejs.org/) 20 or newer, for the MCP server and the skill sync
+- [Node.js](https://nodejs.org/) 20 or newer, for the MCP server, the skill sync and the agent-file generator
 - git
 - Optional: a Roblox [Open Cloud API key](https://create.roblox.com/docs/cloud/auth/api-keys), so agents can manage products, game settings and uploads (still only with your approval)
 - Optional: FFmpeg 8+, for video capture of playtests
@@ -67,22 +67,23 @@ Agents never publish, change visibility, create products or prices, upload asset
 
 ```powershell
 # Windows (PowerShell)
-powershell -ExecutionPolicy Bypass -File scripts\init.ps1 -ProjectId my-game -DataStoreName MyGame_v1
+powershell -ExecutionPolicy Bypass -File scripts\init.ps1 -ProjectId my-game -DataStoreName MyGame_v1 -Harness claude
 ```
 
 ```bash
 # macOS / Linux
-./scripts/init.sh --project-id my-game --datastore-name MyGame_v1
+./scripts/init.sh --project-id my-game --datastore-name MyGame_v1 --harness claude
 ```
 
 The script:
 - checks your tools;
 - names the project;
-- installs the pinned toolchain;
+- installs the pinned toolchain, the Wally packages and the Roblox type definitions;
 - restores any missing skills;
+- writes the agent files for the coding agents you name (`claude`, `codex`, `cursor`, `antigravity`, `omp`, `opencode`, comma separated, or `all`; leave it out for all);
 - installs the Rojo and robloxstudio-mcp Studio plugins;
 - runs `git init` (it never commits);
-- runs the format, lint and build checks.
+- runs the format, lint, unit test, type and build checks.
 
 You can run it again safely. Leave out the project id to use the folder name. `-SkipTools`, `-SkipPlugins` and `-SkipChecks` (`--skip-tools`, `--skip-plugins`, `--skip-checks` in bash) skip those steps. On Linux, a failed Studio plugin install is only a warning.
 
@@ -90,7 +91,7 @@ You can run it again safely. Leave out the project id to use the folder name. `-
 
 **4. Connect Studio:** fully restart Studio, open your place, run `rojo serve`, and click **Connect** in the Rojo plugin.
 
-**5. Start omp** in the folder. It starts the MCP server from `.omp/mcp.json`. Wait until the robloxstudio-mcp plugin panel in Studio shows **Connected**.
+**5. Start your coding agent** in the folder. It starts the robloxstudio MCP server from the config the init script wrote. Codex only reads project config once you trust the project. Wait until the robloxstudio-mcp plugin panel in Studio shows **Connected**.
 
 **6. Tell it what you want.** Start with the word "Roblox" so the right skills load:
 
@@ -98,38 +99,53 @@ You can run it again safely. Leave out the project id to use the folder name. `-
 
 > I'm making a Roblox game: **players run a tiny food truck on a moving train; each stop has customers with different tastes**. Follow AGENTS.md. Write the design brief in `design/food-train/` and give it a verdict.
 
-To resume later: *"What stage are we at and what's next?"* Press `Alt+A` in omp to watch the agents work.
+To resume later: *"What stage are we at and what's next?"* The producer keeps `design/<game>/STATUS.md` current, so any session, in any of the supported tools, can pick up where the last one stopped.
+
+## Supported coding agents
+
+The team is written once, in a neutral format, and `node scripts/harness.mjs` turns it into each tool's own files. The init script runs it; run it again after you edit `team/`. The generated files are gitignored.
+
+| | Claude Code | Codex | Cursor | Antigravity | omp | OpenCode |
+|---|---|---|---|---|---|---|
+| Instructions | `CLAUDE.md` → `AGENTS.md` | `AGENTS.md` | `AGENTS.md` | `AGENTS.md` | `AGENTS.md` | `AGENTS.md` |
+| Agents | `.claude/agents/` | `.codex/agents/*.toml` | `.cursor/agents/` | `.agents/agents/` | `.omp/agents/` | `.opencode/agents/` |
+| Skills | `.claude/skills/` (a copy) | `.agents/skills/` | `.agents/skills/` | `.agents/skills/` | `.agents/skills/` | `.agents/skills/` |
+| Studio MCP | `.mcp.json` | `.codex/config.toml` | `.cursor/mcp.json` | `.agents/mcp_config.json` | `.omp/mcp.json` | `opencode.json` |
+| Model per agent | yes | yes (effort) | yes | pro / flash | yes (roles) | yes |
+| Blind tester limited to 3 tools | enforced | prompt only | prompt only | prompt only | enforced (hook) | enforced |
+| Read-only reviewer | enforced | prompt only | enforced | prompt only | enforced | enforced |
+| Checked by starting it here | yes | not run (no login) | not run | yes | yes | not run |
+
+"Prompt only" means the tool can't take tools away from one subagent, so the agent is told not to use them. Blind tests run there are marked soft-blind; run the H3 one in an enforcing tool. On Windows the MCP config launches `npx` through `cmd /c`, which Claude Code and Codex need; regenerate on the machine you use.
 
 ## Choosing models
 
-Each agent has its own model role. Set them in `.omp/config.yml`:
+Each agent sits in a **seat** (`designer`, `gameplay`, `playtester`...). Set the model for each seat and tool in `team/team.json`, then run `node scripts/harness.mjs`:
 
-```yaml
-modelRoles:
-  rbx-designer: anthropic/claude-opus-5-5:high    # a specific model, with an optional thinking level
-  rbx-gameplay: "@default"                         # or one of your global omp roles
-  rbx-playtester: "@vision"                        # must accept image input
+```json
+"designer": { "omp": "@slow", "claude": "opus", "codex": { "effort": "high" }, "cursor": "inherit", "antigravity": "pro", "opencode": "inherit" },
+"playtester": { "omp": "@vision", "claude": "inherit", ... }
 ```
 
-By default they point at your global omp roles: `@slow` for design, architecture and review, `@vision` for the blind playtester, and `@default` for the rest. So the project works with whatever you already use. You can also change roles from inside omp with `/model` (Roles view), or pin a model to one agent with `/agents`. A pin made in `/agents` overrides the role in `config.yml`.
+`inherit` uses the model of the session that starts the agent. By default design, architecture and review get the strongest tier (`opus`, `pro`, `@slow`, high effort) and the rest inherit. The blind playtester needs a model that reads images. In omp, a pin made in `/agents` overrides the seat.
 
-| Agent | Role | Does |
+| Agent | Seat | Does |
 |---|---|---|
-| `game-designer` | `rbx-designer` | pitches with a live market check, `GAME-DESIGN.md`, story, economy and price list |
-| `technical-architect` | `rbx-architect` | `TECH-PLAN.md`: services, remote contracts, save data, budgets, build order |
-| `gameplay-engineer` | `rbx-gameplay` | server and client code for one slice, proven in a solo or multiplayer playtest |
-| `ui-engineer` | `rbx-ui` | phone-first UI in code, checked on several devices |
-| `world-builder` | `rbx-world` | level plans, grey blockouts, maps, characters, Creator Store and Blender assets |
-| `feel-designer` | `rbx-feel` | game feel, effects, animation, sound plan and mix |
-| `code-reviewer` | `rbx-reviewer` | read-only review: exploits, data loss, leaks, performance; also the tech plan and economy fairness |
-| `qa-tester` | `rbx-qa` | phased tests (save safety, multiplayer, exploits, devices, performance), audits, test reports |
-| `blind-playtester` | `rbx-playtester` | plays like a first-time player; limited to screenshots and input |
-| `release-manager` | `rbx-release` | compliance, store page, products, publish checklist, launch plan |
-| `liveops-analyst` | `rbx-liveops` | analytics, experiments, update roadmap |
+| `game-designer` | `designer` | pitches with a live market check, `GAME-DESIGN.md`, story, economy and price list |
+| `technical-architect` | `architect` | `TECH-PLAN.md`: services, remote contracts, save data, budgets, build order |
+| `gameplay-engineer` | `gameplay` | server and client code for one slice, proven in a solo or multiplayer playtest |
+| `ui-engineer` | `ui` | phone-first UI in code, checked on several devices |
+| `world-builder` | `world` | level plans, grey blockouts, maps, characters, Creator Store and Blender assets |
+| `feel-designer` | `feel` | game feel, effects, animation, sound plan and mix |
+| `code-reviewer` | `reviewer` | read-only review: exploits, data loss, leaks, performance; also the tech plan and economy fairness |
+| `qa-tester` | `qa` | phased tests (save safety, multiplayer, exploits, devices, performance), audits, test reports |
+| `blind-playtester` | `playtester` | plays like a first-time player; limited to screenshots and input |
+| `release-manager` | `release` | compliance, store page, products, publish checklist, launch plan |
+| `liveops-analyst` | `liveops` | analytics, experiments, update roadmap |
 
 ## Skills
 
-The skills are pinned to exact commits in `skills.manifest.json` and copied into `.omp/skills/`.
+The skills are pinned to exact commits in `skills.manifest.json` and copied into `.agents/skills/`, the folder Codex, Cursor, Antigravity, omp and OpenCode read. Claude Code gets a copy in `.claude/skills/` from the generator.
 
 | Source | Skills | Used for |
 |---|---|---|
@@ -142,25 +158,26 @@ The roblox-brain `roblox-studio-mcp` skill is left out because it covers Roblox'
 
 - `node scripts/sync-skills.mjs` reinstalls the pinned versions.
 - `node scripts/sync-skills.mjs --update` moves every pack to its latest commit; review the diff before committing.
+- `node scripts/sync-skills.mjs --outdated` lists packs with newer commits. A monthly workflow runs it and opens an issue when one is behind.
 
-The sync only touches folders it installed. Your own skills in `.omp/skills/` are left alone.
+The sync only touches folders it installed. Your own skills in `.agents/skills/` are left alone. Some vendored skills name skills or Studio tools this project doesn't have; the alias table in `AGENTS.md` and the translation table at the end of `roblox-studio-mcp` map them.
 
 ## Project layout
 
 ```
-.omp/
-  agents/            the specialist agents (model role, tools, MCP access, skills)
-  skills/            project skills
-  hooks/pre/         per-agent tool limits (keeps the blind playtester blind)
-  config.yml         model role per agent
-  mcp.json           robloxstudio-mcp server
+team/
+  agents/            the specialist agents: seat, access, Studio or not, skills, prompt
+  team.json          model per seat and tool, the robloxstudio-mcp server (pinned)
+.agents/skills/      skills, shared by every supported tool
+.omp/hooks/pre/      omp's per-agent tool limit (keeps the blind playtester blind)
 src/
   server/            ServerScriptService.Server: bootstrap, Services/, DevHooks, ServerConfig
   client/            StarterPlayerScripts.Client: bootstrap, Controllers/
   shared/            ReplicatedStorage.Shared: Remotes, GameConfig
+tests/               unit tests (*.spec.luau), run by Lune (.lune/test.luau)
 design/<game>/       design docs, plans, decisions and test reports, written by the agents
 assets/              .rbxm exports of the map and models
-scripts/             init.ps1 / init.sh, sync-skills.mjs
+scripts/             init.ps1 / init.sh, harness.mjs, sync-skills.mjs
 AGENTS.md            the producer's instructions: team, pipeline, checkpoints, rules
 studio-profile.md    your studio's rules, plus how tests swap the DataStore and use the dev hooks
 ```
@@ -171,33 +188,36 @@ studio-profile.md    your studio's rules, plus how tests swap the DataStore and 
 - **Services and controllers:** each module in `src/server/Services` and `src/client/Controllers` can have `init()` and `start()`, run in that order by the bootstrap scripts.
 - **Remotes:** declared once in `src/shared/Remotes.luau` and created by the server.
 - **`DevHooks`:** a Studio-only test door. Tests read game state, skip phases and time the onboarding steps through it.
-- **`DataService`:** reads the DataStore name. In Studio, a `DataStoreOverride` attribute on ServerStorage switches it to a test store; live servers ignore it.
+- **`DataService`:** loads and saves each player's data with [ProfileStore](https://madstudioroblox.github.io/ProfileStore/) (session-locked, so a player in two servers can't duplicate items). The data shape is `src/server/DataTemplate.luau`. In Studio, a `DataStoreOverride` attribute on ServerStorage switches it to a test store; live servers ignore it.
+- **Unit tests:** `lune run test` runs `tests/*.spec.luau` outside Studio, with a small `describe`/`it`/`expect` helper.
 
-**Checks:** `stylua --check src`, `selene src` and `rojo build -o build.rbxl`. CI runs all three on every push.
+**Checks:** `wally install`, then `stylua --check src tests`, `selene src`, `lune run test`, a strict `luau-lsp analyze` and `rojo build`. The exact commands are in `AGENTS.md`; CI runs them all on every push.
 
 ## Customizing
 
 - **Change the checkpoints:** edit the "Autonomy" section of `AGENTS.md`.
-- **Add an agent:** add a file to `.omp/agents/`, using an existing one as a template, then add an `rbx-<name>` role to `.omp/config.yml`.
-- **Add a skill:** put `<name>/SKILL.md` in `.omp/skills/` and add the name to the `skills:` list of the agents that need it. To add a skill pack, list it in `skills.manifest.json` and run the sync.
+- **Add or change an agent:** edit `team/agents/` (copy an existing file as a template; give it a seat from `team/team.json` or add one), then run `node scripts/harness.mjs`.
+- **Add a skill:** put `<name>/SKILL.md` in `.agents/skills/`, add the name to the `skills:` list of the agents that need it, and rerun `node scripts/harness.mjs`. To add a skill pack, list it in `skills.manifest.json` and run the sync.
 - **Studio rules:** `studio-profile.md` overrides the skills wherever it is stricter.
 
 ## Troubleshooting
 
 | Problem | Fix |
 |---|---|
-| Agents say Studio isn't connected | Fully restart Studio after the first omp start, and check the robloxstudio-mcp plugin panel says **Connected**. The plugin and server versions must match: close other omp sessions running an older version. |
+| Agents say Studio isn't connected | Fully restart Studio after the first start of your coding agent, and check the robloxstudio-mcp plugin panel says **Connected**. The plugin and server versions must match: close other sessions running an older version. |
+| Codex doesn't see the agents or the Studio MCP | Trust the project (Codex asks on first start; headless: `codex exec --trust`). Project config is ignored until you do. |
+| The agents or MCP server are missing in a fresh clone | The generated files are gitignored: run `node scripts/harness.mjs` (or the init script). |
 | Code changes don't show in Studio | `rojo serve` must be running and the Rojo plugin connected. Restart `rojo serve` after editing `default.project.json`. |
-| A model change in `config.yml` does nothing | The agent has a pin in `/agents`; clear it there. |
+| A model change in `team/team.json` does nothing | Run `node scripts/harness.mjs`. In omp, also check the agent has no pin in `/agents`. |
 | `stylua --check` fails after cloning | Make sure `.gitattributes` was copied; it keeps Unix line endings. |
-| Product, settings or upload tools fail with 401/403 | Set `ROBLOX_OPEN_CLOUD_API_KEY` before starting omp, and give the key the scope the tool needs. |
+| Product, settings or upload tools fail with 401/403 | Set `ROBLOX_OPEN_CLOUD_API_KEY` before starting your coding agent, and give the key the scope the tool needs. |
 
 ## Credits
 
 - Skills by [TabooHarmony](https://github.com/TabooHarmony/roblox-brain), [PieLord757](https://github.com/PieLord757/roblox-game-development) and [RoDesignerAI](https://github.com/RoDesignerAI/roblox-skills), all MIT-licensed; licences are in `third_party/skills/`.
 - Studio connection by [chrrxs/robloxstudio-mcp](https://github.com/chrrxs/robloxstudio-mcp).
-- Built for [omp](https://github.com/can1357/oh-my-pi) and [Rojo](https://rojo.space/).
+- Built on [Rojo](https://rojo.space/), [ProfileStore](https://github.com/MadStudioRoblox/ProfileStore) and [Lune](https://lune-org.github.io/docs).
 
 ## License
 
-[MIT](LICENSE). The bundled skills in `.omp/skills/` keep their own licences (all MIT), listed in `third_party/skills/`.
+[MIT](LICENSE). The bundled skills in `.agents/skills/` keep their own licences (all MIT), listed in `third_party/skills/`.
