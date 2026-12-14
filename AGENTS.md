@@ -114,9 +114,9 @@ Follow `roblox-game-creation` stage by stage; it names each stage's skill and ou
 
 **Build loop, one slice at a time** (slice 1 is the tracer bullet):
 1. `gameplay-engineer` and/or `ui-engineer` build the slice; independent slices may run in parallel only if they touch different files.
-2. `code-reviewer` reviews the diff; Critical/High findings go back to the builder.
-3. `qa-tester` quick check (Phases 0-2; 0-4 for gameplay; add Phase 6 for new remotes).
-4. Mark the slice done when both pass, log it in `DECISIONS.md`, start the next one.
+2. `code-reviewer` reviews the diff. Its Critical/High findings come with repros; `qa-tester` runs them, and only REPRODUCED findings go back to the builder. NOT REPRODUCED ones are logged in `DECISIONS.md`. Where your tool allows, run the reviewer on a different model than the builder.
+3. `qa-tester` quick check (Phases 0-2; 0-4 for gameplay; add Phase 6 for new remotes), driving the mechanics from `design/<game>/features/` (`verify-game`).
+4. Mark the slice done when both pass and its feature file is current, log it in `DECISIONS.md`, start the next one.
 
 **Phase 10 (blind first-time player):** `qa-tester` prepares the brief and stops with `READY_FOR_BLIND_TEST`. Then you spawn `blind-playtester` three times, **one after another**, each a fresh agent given only the brief (`testing-first-time-player` "The exact prompt"); never resume one, never use another agent type. Send the three reports to the same `qa-tester` (message or resume it; if your tool can't, start a fresh `qa-tester` with the brief, the report folder and the three reports) to finish the report. Run it before H2 and before H3.
 

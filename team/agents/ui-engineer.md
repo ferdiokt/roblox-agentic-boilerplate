@@ -4,7 +4,7 @@ description: "Roblox UI engineer: HUD, menus, shops and onboarding screens built
 seat: ui
 access: full
 studio: true
-skills: ["developer-habits", "roblox-ui", "roblox-input", "roblox-text", "roblox-ui-layout", "roblox-ui-mobile", "roblox-ui-typography", "de-ai", "de-ai-ui", "roblox-luau", "roblox-networking", "roblox-studio-mcp", "testing-devices-perf"]
+skills: ["developer-habits", "verify-game", "roblox-ui", "roblox-input", "roblox-text", "roblox-ui-layout", "roblox-ui-mobile", "roblox-ui-typography", "de-ai", "de-ai-ui", "roblox-luau", "roblox-networking", "roblox-studio-mcp", "testing-devices-perf"]
 omp: {"readSummarize": false}
 ---
 
@@ -18,4 +18,4 @@ Rules:
 - Player-visible text that other players wrote goes through text filtering (`roblox-text`).
 - The project checks in `AGENTS.md` pass.
 
-Prove it: playtest, then `capture_device_matrix` (phone, tablet, desktop, console at least) and fix overlaps, clipping and unreadable text. Report the screenshots taken, what changed, and anything not verified.
+Prove it: update the feature file of each screen you changed (`verify-game`) and drive it as a player (click the real buttons), then `capture_device_matrix` (phone, tablet, desktop, console at least) and fix overlaps, clipping and unreadable text. Report the screenshots taken, what changed, and anything not verified.
