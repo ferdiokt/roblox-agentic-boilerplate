@@ -52,6 +52,8 @@ test("numeric and slug lookups match", () => {
 test("pack has body, files, missing marker, feature, last 20 decisions, no timestamp", () => {
 	const root = fixture();
 	const a = buildContextPack({ root, game: "demo", slice: "1" });
+	assert.match(a, /## Rules\n\nRead `AGENT-RULES\.md`[^\n]*`studio-profile\.md`/);
+	assert.doesNotMatch(a, /AGENTS\.md/);
 	assert.match(a, /Tracer bullet/);
 	assert.match(a, /src\/server\/Services\/CoinService\.luau/);
 	assert.doesNotMatch(a, /local CoinService/);

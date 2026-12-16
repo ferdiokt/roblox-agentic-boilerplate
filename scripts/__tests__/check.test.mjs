@@ -12,6 +12,7 @@ import {
 	missingToolMessage,
 	needsInstall,
 	needsTypes,
+	runSteps,
 } from "../lib/check-plan.mjs";
 
 const ROKIT = (v) => `[tools]\nrojo = "rojo-rbx/rojo@7.7.1"\nluau-lsp = "JohnnyMorganz/luau-lsp@${v}"\n`;
@@ -35,6 +36,30 @@ test("typecheck needs install and types", () => {
 test("build needs install", () => {
 	assert.ok(step("build").needs.includes("install"));
 });
+test("runSteps starts a step when its own needs finish and blocks dependents of a failure", async () => {
+	const events = [];
+	const steps = [
+		{ id: "slow", label: "slow", needs: [] },
+		{ id: "dep", label: "dep", needs: [] },
+		{ id: "after", label: "after", needs: ["dep", "not-in-profile"] },
+		{ id: "broken", label: "broken", needs: [] },
+		{ id: "child", label: "child", needs: ["broken"] },
+	];
+	const results = await runSteps(steps, async (s) => {
+		events.push(`start ${s.id}`);
+		if (s.id === "slow") await new Promise((resolve) => setTimeout(resolve, 30));
+		events.push(`end ${s.id}`);
+		return { id: s.id, label: s.label, status: s.id === "broken" ? "FAIL" : "PASS", out: "" };
+	});
+	assert.deepEqual(results.map((r) => r.id), ["slow", "dep", "after", "broken", "child"]);
+	assert.ok(events.indexOf("start after") < events.indexOf("end slow"), events.join(", "));
+	assert.ok(!events.includes("start child"));
+	assert.deepEqual(results[4], { id: "child", label: "child", status: "FAIL", out: 'blocked: "broken" failed\n' });
+	await assert.rejects(
+		runSteps([{ id: "a", label: "a", needs: ["b"] }, { id: "b", label: "b", needs: ["a"] }], async () => ({})),
+		/dependency cycle/,
+	);
+});
 test("discoverScriptTests sorted, tests only", () => {
 	const root = tmp();
 	const d = path.join(root, "scripts", "__tests__");
@@ -52,13 +77,15 @@ test("install cache", () => {
 	const root = tmp();
 	fs.writeFileSync(path.join(root, "wally.lock"), "a");
 	fs.mkdirSync(path.join(root, "ServerPackages", "_Index"), { recursive: true });
-	assert.equal(needsInstall(root), false); // _Index present
-	fs.rmSync(path.join(root, "ServerPackages"), { recursive: true });
-	assert.equal(needsInstall(root), true);
+	assert.equal(needsInstall(root), true); // fresh root: lock and _Index, no stamp yet
 	markInstalled(root);
 	assert.equal(needsInstall(root), false);
 	fs.writeFileSync(path.join(root, "wally.lock"), "b");
-	assert.equal(needsInstall(root), true);
+	assert.equal(needsInstall(root), true); // lock changed while packages stay installed
+	markInstalled(root);
+	assert.equal(needsInstall(root), false);
+	fs.rmSync(path.join(root, "ServerPackages"), { recursive: true });
+	assert.equal(needsInstall(root), true); // packages deleted while the stamp still matches
 });
 test("types cache", async () => {
 	const root = tmp();

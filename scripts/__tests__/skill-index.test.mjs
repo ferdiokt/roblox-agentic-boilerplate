@@ -33,6 +33,17 @@ test("quoted multi-line description collapses and escapes pipes; no sections is 
 	assert.match(row, /Quoted \\\| pipe second line \| - \|$/);
 });
 
+test("headings inside fenced code are not sections", () => {
+	const dir = fixture();
+	fs.mkdirSync(path.join(dir, "delta"));
+	fs.writeFileSync(
+		path.join(dir, "delta", "SKILL.md"),
+		"---\ndescription: D.\n---\n## Real\n````markdown\n## Summary\n```\n## Still code\n````\n~~~\n## Tilde code\n~~~\n## After\n",
+	);
+	const row = renderIndex(dir).split("\n").find((l) => l.startsWith("| delta "));
+	assert.match(row, /\| Real, After \|$/);
+});
+
 test("falls back to first non-heading line", () => {
 	const dir = fixture();
 	fs.mkdirSync(path.join(dir, "gamma"));

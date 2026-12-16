@@ -45,6 +45,23 @@ const statePath = (root) => path.join(root, "design", "g", "state.json");
 test("normalizePath lowercases and unifies separators", () => {
 	assert.equal(normalizePath("C:\\A\\B.lua"), "c:/a/b.lua");
 	assert.equal(normalizePath("Src/Dir/"), "src/dir");
+	assert.equal(normalizePath("./src//a.luau"), "src/a.luau");
+	assert.equal(normalizePath(".\\src\\x\\..\\a.luau"), "src/a.luau");
+	assert.equal(normalizePath("/"), "/");
+});
+
+test("overlap sees ./ prefixes, doubled slashes and a folder holding a file", () => {
+	const s = createState("g", "build");
+	addSlice(s, { id: "dir", name: "Dir", files: ["src/server/Services/"] });
+	addSlice(s, { id: "file", name: "File", files: ["./src//shared/a.luau"] });
+	startSlice(s, "dir", "a");
+	startSlice(s, "file", "b");
+	assert.deepEqual(overlappingActive(s, ["src/server/Services/CoinService.luau"]), ["dir"]);
+	assert.deepEqual(overlappingActive(s, ["src"]), ["dir", "file"]);
+	assert.deepEqual(overlappingActive(s, ["src/shared/a.luau"]), ["file"]);
+	assert.deepEqual(overlappingActive(s, ["src/server/ServicesExtra.luau", "src/shared/ab.luau"]), []);
+	addSlice(s, { id: "child", name: "Child", files: ["SRC\\Server\\Services\\Coin.luau"] });
+	assert.throws(() => startSlice(s, "child", "c"), /^Error: files overlap active slice\(s\): dir$/);
 });
 
 test("createState plus addSlice builds two pending slices", () => {

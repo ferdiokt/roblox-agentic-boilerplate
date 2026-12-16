@@ -56,7 +56,12 @@ export function buildContextPack({ root, game, slice }) {
 	const proves = extractProves(body);
 	const out = [`# Context pack: ${game}, ${heading.replace(/^###\s*/, "")}`, ""];
 
-	out.push("## Rules", "", "Read `AGENTS.md` (project rules, checks, autonomy) and `design/" + game + "/STATUS.md`. Load the skills that match this slice.", "");
+	out.push(
+		"## Rules",
+		"",
+		"Read `AGENT-RULES.md` (worker rules, checks, skill loading) and `studio-profile.md`. This pack replaces the full design docs; load the skills that match this slice.",
+		"",
+	);
 	out.push("## Slice contract", "", heading, "", body, "");
 
 	out.push("## Files", "");

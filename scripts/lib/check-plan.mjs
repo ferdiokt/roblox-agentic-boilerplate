@@ -58,6 +58,28 @@ export function buildSteps({ profile, root, testFiles }) {
 	return wanted.map((id) => ({ id, ...all[id] }));
 }
 
+// Runs `execute(step)` for every step. Each step starts as soon as its own needs (those in `steps`) finish; there
+// is no wave barrier. A step whose need failed is not executed and fails as blocked. Results keep the step order.
+export async function runSteps(steps, execute) {
+	const byId = new Map(steps.map((s) => [s.id, s]));
+	const started = new Map();
+	const start = (id, trail) => {
+		if (started.has(id)) return started.get(id);
+		if (trail.includes(id)) throw new Error("dependency cycle");
+		const step = byId.get(id);
+		const needs = step.needs.filter((n) => byId.has(n)).map((n) => start(n, [...trail, id]));
+		const promise = Promise.all(needs).then((done) => {
+			const blocked = done.find((r) => r.status === "FAIL");
+			return blocked
+				? { id, label: step.label, status: "FAIL", out: `blocked: "${blocked.id}" failed\n` }
+				: execute(step);
+		});
+		started.set(id, promise);
+		return promise;
+	};
+	return Promise.all(steps.map((s) => start(s.id, [])));
+}
+
 export function discoverScriptTests(root) {
 	const dir = path.join(root, "scripts", "__tests__");
 	if (!fs.existsSync(dir)) return [];
@@ -89,8 +111,9 @@ const lockHash = (root) => {
 	}
 };
 
+// Re-run when the packages are gone, or when wally.lock changed since the last successful install (or never ran here).
 export function needsInstall(root) {
-	if (fs.existsSync(path.join(root, "ServerPackages", "_Index"))) return false;
+	if (!fs.existsSync(path.join(root, "ServerPackages", "_Index"))) return true;
 	const hash = lockHash(root);
 	return hash === null || readStamp(root, "wally.stamp") !== hash;
 }

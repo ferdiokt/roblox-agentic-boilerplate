@@ -32,9 +32,20 @@ return function(t: any)
 			t.expect(isJsonSafe(DataTemplate.template)).toBe(true)
 		end)
 
-		t.it("exports a frozen, empty migrations table", function()
+		t.it("exports a frozen migrations table", function()
 			t.expect(table.isfrozen(DataTemplate.migrations)).toBe(true)
-			t.expect(next(DataTemplate.migrations)).toBe(nil)
+		end)
+
+		-- A SchemaVersion bump without its migration would refuse (kick) every returning player.
+		t.it("has exactly one migration function per version from 2 to SchemaVersion", function()
+			local version = DataTemplate.template.SchemaVersion
+			for key, migrate in DataTemplate.migrations do
+				t.expect(type(key) == "number" and key == math.floor(key) and key >= 2 and key <= version).toBe(true)
+				t.expect(type(migrate)).toBe("function")
+			end
+			for v = 2, version do
+				t.expect(type(DataTemplate.migrations[v])).toBe("function")
+			end
 		end)
 
 		t.it("is frozen so a service cannot change the shared module", function()

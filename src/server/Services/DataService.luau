@@ -99,9 +99,9 @@ local function loadPlayer(player: Player)
 	end
 
 	profile:AddUserId(player.UserId) -- erasure requests (GDPR) can find this key
-	profile:Reconcile()
-	-- Migration.run rolls a failed step back in place, so the EndSession save below never persists a half-applied step.
-	if not Migration.run(profile.Data, DataTemplate.template.SchemaVersion, DataTemplate.migrations) then
+	-- Migrations run before Reconcile, so a rename step still sees the old key. A failed step is rolled back in place
+	-- and Reconcile is skipped, so the EndSession save below persists neither a half-applied step nor template defaults.
+	if not Migration.upgradeProfile(profile, DataTemplate.template.SchemaVersion, DataTemplate.migrations) then
 		profile:EndSession()
 		player:Kick(KICK_LOAD_FAILED)
 		return

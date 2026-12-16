@@ -12,6 +12,12 @@ local Migration = {}
 
 export type MigrationFn = (data: any) -> ()
 
+-- The part of a ProfileStore profile that upgradeProfile touches.
+export type Profile = {
+	Data: any,
+	Reconcile: (self: any) -> (),
+}
+
 local function isVersion(value: any): boolean
 	return type(value) == "number" and value == math.floor(value) and value >= 0 and value ~= math.huge
 end
@@ -56,6 +62,22 @@ function Migration.run(data: { [any]: any }, targetVersion: number, migrations: 
 		end
 		data.SchemaVersion = version
 	end
+	return true
+end
+
+-- Load-time upgrade: run the migrations on `profile.Data`, then `profile:Reconcile()` to fill keys the template
+-- gained since. Migrations go first so a step sees the save as stored: a rename still finds the old key before
+-- Reconcile fills the new key with its default. On failure Reconcile is not called, so the data stays exactly as
+-- `run` left it (the last fully applied version) and a save of it writes no template defaults.
+function Migration.upgradeProfile(
+	profile: Profile,
+	targetVersion: number,
+	migrations: { [number]: MigrationFn }
+): boolean
+	if not Migration.run(profile.Data, targetVersion, migrations) then
+		return false
+	end
+	profile:Reconcile()
 	return true
 end
 

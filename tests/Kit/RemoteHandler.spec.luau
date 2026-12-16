@@ -120,6 +120,51 @@ return function(t: any)
 			end).toThrow()
 		end)
 
+		t.it("refuses when the validator throws, without running", function()
+			local h = RemoteHandler.new()
+			local ran = false
+			h:register("Buy", {
+				validate = function(_player: any, amount: any)
+					return amount > 0
+				end,
+				run = function()
+					ran = true
+				end,
+			})
+			local ok, err = h:handle("Buy", "p1", "not a number")
+			t.expect(ok).toBe(false)
+			t.expect(err).toBe("invalid arguments")
+			t.expect(ran).toBe(false)
+		end)
+
+		t.it("returns internal error when rateKey throws or gives an unusable key", function()
+			local h = RemoteHandler.new()
+			local ran = false
+			local function run()
+				ran = true
+			end
+			h:register("Throws", {
+				rateLimit = RateLimit.new(5, 0),
+				rateKey = function()
+					error("secret detail")
+				end,
+				run = run,
+			})
+			h:register("NilKey", {
+				rateLimit = RateLimit.new(5, 0),
+				rateKey = function()
+					return nil
+				end,
+				run = run,
+			})
+			for _, name in { "Throws", "NilKey" } do
+				local ok, err = h:handle(name, "p1")
+				t.expect(ok).toBe(false)
+				t.expect(err).toBe("internal error")
+			end
+			t.expect(ran).toBe(false)
+		end)
+
 		t.it("catches run errors", function()
 			local h = RemoteHandler.new()
 			h:register("Boom", {

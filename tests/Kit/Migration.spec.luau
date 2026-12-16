@@ -90,4 +90,44 @@ return function(t: any)
 			t.expect(data.SchemaVersion).toBe(5)
 		end)
 	end)
+
+	t.describe("Migration.upgradeProfile", function()
+		-- ProfileStore's Reconcile: fill string keys the save lacks from the template, never overwrite.
+		local function fakeProfile(data: any, template: any): any
+			return {
+				Data = data,
+				reconciled = 0,
+				Reconcile = function(self: any)
+					self.reconciled += 1
+					for key, value in template do
+						if type(key) == "string" and self.Data[key] == nil then
+							self.Data[key] = value
+						end
+					end
+				end,
+			}
+		end
+
+		t.it("migrates before Reconcile so a rename keeps the old value", function()
+			local profile = fakeProfile({ SchemaVersion = 1, Gold = 7 }, { SchemaVersion = 2, Coins = 0, Gems = 0 })
+			local migrations = {
+				[2] = function(d: any)
+					if d.Coins == nil then
+						d.Coins = d.Gold
+						d.Gold = nil
+					end
+				end,
+			}
+			t.expect(Migration.upgradeProfile(profile, 2, migrations)).toBe(true)
+			t.expect(profile.Data).toEqual({ SchemaVersion = 2, Coins = 7, Gems = 0 })
+			t.expect(profile.reconciled).toBe(1)
+		end)
+
+		t.it("skips Reconcile when a migration fails", function()
+			local profile = fakeProfile({ SchemaVersion = 1, Gold = 7 }, { SchemaVersion = 2, Coins = 0 })
+			t.expect(Migration.upgradeProfile(profile, 2, {})).toBe(false)
+			t.expect(profile.Data).toEqual({ SchemaVersion = 1, Gold = 7 })
+			t.expect(profile.reconciled).toBe(0)
+		end)
+	end)
 end

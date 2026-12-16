@@ -1,6 +1,8 @@
 --!strict
 -- Validating wrapper around AnalyticsService:LogCustomEvent. The service is injected so the module
 -- stays testable in Lune; `fromGame` resolves the real one lazily (no Roblox globals at load time).
+-- Custom fields: only the three `Enum.AnalyticsCustomFieldKeys` names feed the dashboards (roblox-analytics), so any
+-- other key is refused instead of being dropped silently. Bucket values; never put ids or timestamps in a field.
 
 export type Service = {
 	LogCustomEvent: (self: any, player: any, eventName: string, value: number?, fields: { [string]: any }?) -> (),
@@ -20,6 +22,9 @@ export type Logger = {
 local Logger = {}
 Logger.__index = Logger
 
+local FIELD_KEYS: { [string]: boolean } =
+	table.freeze({ CustomField01 = true, CustomField02 = true, CustomField03 = true })
+
 local function validFields(fields: any): boolean
 	if fields == nil then
 		return true
@@ -28,7 +33,7 @@ local function validFields(fields: any): boolean
 		return false
 	end
 	for key, value in fields do
-		if type(key) ~= "string" then
+		if type(key) ~= "string" or not FIELD_KEYS[key] then
 			return false
 		end
 		local kind = type(value)

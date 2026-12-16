@@ -7,7 +7,9 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { collectPreflight } from "../lib/release-preflight.mjs";
 
-const CLI = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "release.mjs");
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const CLI = path.join(HERE, "..", "release.mjs");
+const TESTING_RUN = path.join(HERE, "..", "..", ".agents", "skills", "testing-run", "SKILL.md");
 
 function fixture({ slices = [{ id: "s1", status: "done" }], report = "# Report\nAll good\n", release = "# Release\n1. Publish privately\n  2. Go public\n", state = true, date = "2026-12-01" } = {}) {
 	const root = fs.mkdtempSync(path.join(os.tmpdir(), "rel-"));
@@ -20,11 +22,18 @@ function fixture({ slices = [{ id: "s1", status: "done" }], report = "# Report\n
 		);
 	}
 	if (report !== null) {
-		fs.mkdirSync(path.join(root, "tests", date), { recursive: true });
-		fs.writeFileSync(path.join(root, "tests", date, "TEST-REPORT.md"), report);
+		fs.mkdirSync(path.join(d, "tests", date), { recursive: true });
+		fs.writeFileSync(path.join(d, "tests", date, "TEST-REPORT.md"), report);
 	}
 	if (release !== null) fs.writeFileSync(path.join(d, "RELEASE.md"), release);
 	return root;
+}
+// The report template from the testing-run skill, with the verdict filled in and the example bug row's status set.
+function standardReport({ verdict, status }) {
+	const text = fs.readFileSync(TESTING_RUN, "utf8").replace(/\r\n/g, "\n");
+	const template = /## Report template\n[\s\S]*?```markdown\n([\s\S]*?)\n```/.exec(text)[1];
+	assert.match(template, /\| fixed \(round 1\) \|/);
+	return template.replace(/Verdict: <[^>\n]*>/, `Verdict: ${verdict}`).replace("| fixed (round 1) |", `| ${status} |`);
 }
 function snapshot(root) {
 	const out = [];
@@ -56,6 +65,24 @@ test("Critical line blocks", () => {
 		assert.deepEqual(r.blockers, ["Critical finding in TEST-REPORT.md"], line);
 	}
 });
+test("standard testing-run report: open Critical bug row and NOT READY verdict block, fixed ones pass", () => {
+	const ready = collectPreflight({ root: fixture({ report: standardReport({ verdict: "READY TO PUBLISH", status: "fixed (round 1)" }) }), game: "g" });
+	assert.deepEqual(ready.blockers, []);
+	const open = collectPreflight({ root: fixture({ report: standardReport({ verdict: "READY TO PUBLISH", status: "open" }) }), game: "g" });
+	assert.deepEqual(open.blockers, ["Critical finding in TEST-REPORT.md"]);
+	const notReady = collectPreflight({ root: fixture({ report: standardReport({ verdict: "NOT READY: 1 critical", status: "open" }) }), game: "g" });
+	assert.deepEqual(notReady.blockers, ["Critical finding in TEST-REPORT.md", "NOT READY verdict in TEST-REPORT.md"]);
+	const failed = collectPreflight({ root: fixture({ report: standardReport({ verdict: "MILESTONE FAILED", status: "fixed (round 1)" }) }), game: "g" });
+	assert.deepEqual(failed.blockers, ["MILESTONE FAILED verdict in TEST-REPORT.md"]);
+});
+test("bug table: only a fixed status clears a Critical row; other severities do not block", () => {
+	const table = (rows) => `## Bugs (worst first)\n| # | Severity | Area | What happens | Evidence | Status |\n|---|---|---|---|---|---|\n${rows}\n`;
+	const blockers = (rows) => collectPreflight({ root: fixture({ report: table(rows) }), game: "g" }).blockers;
+	assert.deepEqual(blockers("| 1 | High | Phone | button under notch | p.png | open |"), []);
+	assert.deepEqual(blockers("| 1 | **Critical** | Saving | lost on rejoin | diff | Fixed during run |"), []);
+	assert.deepEqual(blockers("| 1 | Critical | Saving | lost on rejoin | a \\| b | waived |"), ["Critical finding in TEST-REPORT.md"]);
+	assert.deepEqual(blockers("| 1 | Critical | Saving | lost on rejoin | diff | not fixed |"), ["Critical finding in TEST-REPORT.md"]);
+});
 test("NOT RUN saving/exploit blocks", () => {
 	const r = collectPreflight({ root: fixture({ report: "Phase 5 NOT RUN: Exploit suite\n" }), game: "g" });
 	assert.deepEqual(r.blockers, ["NOT RUN saving/exploit in TEST-REPORT.md"]);
@@ -69,12 +96,26 @@ test("numbered actions trimmed in order", () => {
 	const r = collectPreflight({ root: fixture(), game: "g" });
 	assert.deepEqual(r.actions, ["1. Publish privately", "2. Go public"]);
 });
+test("an Outward actions section is the only action list; repeated numbers block", () => {
+	const release = "# Release\n## Launch plan\n1. Soft launch\n## Outward actions\n1. Publish privately\n### Products\n2. Create the VIP pass\n## Rollback plan\n1. Revert\n";
+	const r = collectPreflight({ root: fixture({ release }), game: "g" });
+	assert.deepEqual(r.blockers, []);
+	assert.deepEqual(r.actions, ["1. Publish privately", "2. Create the VIP pass"]);
+	const dup = collectPreflight({ root: fixture({ release: "# Release\n## Launch plan\n1. Soft launch\n## Rollback plan\n1. Revert\n" }), game: "g" });
+	assert.deepEqual(dup.blockers, ["duplicate action number 1 in RELEASE.md"]);
+});
+test("reads design/<game>/tests, not the repo-root tests folder", () => {
+	const root = fixture({ report: null });
+	fs.mkdirSync(path.join(root, "tests", "2026-12-01"), { recursive: true });
+	fs.writeFileSync(path.join(root, "tests", "2026-12-01", "TEST-REPORT.md"), "# Report\nAll good\n");
+	assert.deepEqual(collectPreflight({ root, game: "g" }).blockers, ["missing TEST-REPORT.md in tests/<date>"]);
+});
 test("older date folder without report is ignored when newer has one", () => {
 	const root = fixture({ date: "2026-12-10" });
-	fs.mkdirSync(path.join(root, "tests", "2026-11-01"));
+	fs.mkdirSync(path.join(root, "design", "g", "tests", "2026-11-01"));
 	assert.equal(collectPreflight({ root, game: "g" }).ok, true);
 	const root2 = fixture({ date: "2026-11-01" });
-	fs.mkdirSync(path.join(root2, "tests", "2026-12-10"));
+	fs.mkdirSync(path.join(root2, "design", "g", "tests", "2026-12-10"));
 	assert.deepEqual(collectPreflight({ root: root2, game: "g" }).blockers, ["missing TEST-REPORT.md in tests/2026-12-10"]);
 });
 test("missing RELEASE.md blocks", () => {

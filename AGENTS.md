@@ -16,7 +16,7 @@ A Roblox game built by a team of AI agents, in whichever coding agent the user r
 ## Roblox skills
 Before changing, fixing, reviewing or planning anything in this Roblox project:
 1. Load every skill that matches the task (for example `roblox-ui` for menus, `roblox-data` for saves, `roblox-networking` for remotes, `testing` before a playtest).
-2. Read the whole `SKILL.md`.
+2. Read the whole `SKILL.md` when it is under 15 KB or most of its sections apply; otherwise look up its row in `.agents/skills/INDEX.md` (size and sections), read the relevant sections first and the rest only if needed.
 Prefer the skills over memory for Roblox APIs; say which skills you loaded. `get_roblox_docs` answers API questions the skills don't.
 
 Some vendored skills name skills or tools this project doesn't have. Use these instead:

@@ -13,6 +13,8 @@ local template: PlayerData = {
 
 -- migrations[n] upgrades a save from version n-1 to n, in place (see shared/Kit/Migration). Add one whenever
 -- `SchemaVersion` is bumped; a save with a gap or a failing step is refused rather than loaded half-migrated.
+-- DataService runs them before Reconcile, so a step sees the save as stored: keys added to the template since are
+-- still nil (copy a renamed key there; don't assume a new table exists yet).
 local migrations: { [number]: (data: any) -> () } = table.freeze({})
 
 return table.freeze({

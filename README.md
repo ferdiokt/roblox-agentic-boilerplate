@@ -203,7 +203,7 @@ studio-profile.md    your studio's rules, plus how tests swap the DataStore and 
 - **Services and controllers:** each module in `src/server/Services` and `src/client/Controllers` can have `init()` and `start()`, run in that order by the bootstrap scripts.
 - **Remotes:** declared once in `src/shared/Remotes.luau` and created by the server.
 - **`DevHooks`:** a Studio-only test door. Tests read game state, skip phases and time the onboarding steps through it.
-- **`DataService`:** loads and saves each player's data with [ProfileStore](https://madstudioroblox.github.io/ProfileStore/) (session-locked, so a player in two servers can't duplicate items). The data shape is `src/server/DataTemplate.luau`. In Studio, a `DataStoreOverride` attribute on ServerStorage switches it to a test store; live servers ignore it.
+- **`DataService`:** loads and saves each player's data with [ProfileStore](https://madstudioroblox.github.io/ProfileStore/) (session-locked, so a player in two servers can't duplicate items). The data shape is `src/server/DataTemplate.luau`; on load, migrations run before ProfileStore fills new template keys. In Studio the store defaults to `<DataStoreName>_studio`, so a playtest never touches live saves, and a non-empty `DataStoreOverride` attribute on ServerStorage (set by `TestTools.swapStore()` for a fresh store per run) takes its place; live servers always use `DataStoreName` and ignore the attribute.
 - **Kit:** small tested helpers the agents reuse instead of rewriting them: `src/shared/Kit/` (`Validate`, `RateLimit`, `RemoteHandler`, `Ledger`, `Inventory`, `Migration`, `ReceiptLedger`, `RoundState`), `src/server/Kit/` (`Analytics`) and `src/client/Kit/` (`Ui`, `Audio`).
 - **Unit tests:** `lune run test` runs `tests/*.spec.luau` outside Studio, with a small `describe`/`it`/`expect` helper.
 
@@ -213,11 +213,11 @@ studio-profile.md    your studio's rules, plus how tests swap the DataStore and 
 - **Numbers come with their method:** performance and other measured claims follow `measured-tuning`: a fixed recipe, repeats, what limits the number, one change per step, and what wasn't checked on a real phone.
 
 **Generators:** `node scripts/new.mjs` creates boilerplate files and refuses to overwrite anything:
-- `service <Name>` / `controller <Name>`: `src/server/Services/<Name>Service.luau` / `src/client/Controllers/<Name>Controller.luau` with `init`/`start`. Pass the name without the suffix: `service Collect` makes `CollectService.luau`.
+- `service <Name>` / `controller <Name>`: `src/server/Services/<Name>Service.luau` / `src/client/Controllers/<Name>Controller.luau` with `init`/`start`. Pass the name without the suffix: `service Collect` makes `CollectService.luau` (a name ending in the suffix is refused).
 - `remote <Name> <event|unreliable|func>`: adds the definition after the sentinel comment in `src/shared/Remotes.luau`.
 - `spec <src/path/Module.luau>`: a spec under `tests/` mirroring the module, with the require path filled in.
-- `feature <game> <slug>`: `design/<game>/features/<slug>.md` from the `verify-game` template.
-- `slice <game> <slug>`: appends the next numbered `### Slice N` to `design/<game>/TECH-PLAN.md`.
+- `feature <game> <slug>` or `feature <slug> --game <game>`: `design/<game>/features/<slug>.md` from the `verify-game` template.
+- `slice <game> <slug>` or `slice <slug> --game <game>`: appends the next numbered `### Slice N` to `design/<game>/TECH-PLAN.md`.
 
 **Pipeline ledger:** `design/<game>/state.json` holds the stage, checkpoint and slices; `node scripts/pipeline.mjs` (`init`, `add-slice`, `start`, `move`, `block`, `set`, `next`, `status`) changes it and regenerates `STATUS.md`, so never edit `STATUS.md` by hand. `start` refuses a slice whose files overlap an active one.
 

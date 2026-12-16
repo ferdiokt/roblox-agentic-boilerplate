@@ -19,6 +19,13 @@ function checkName(name) {
 	}
 }
 
+// The generator appends the suffix itself, so "CollectService" would make CollectServiceService.luau.
+function checkNoSuffix(name, suffix) {
+	if (name.endsWith(suffix)) {
+		throw new Error(`invalid name "${name}": leave out the "${suffix}" suffix; the generator adds it`);
+	}
+}
+
 function checkSlug(slug, what) {
 	if (typeof slug !== "string" || !SLUG.test(slug)) {
 		throw new Error(`invalid ${what} "${slug}": use lowercase words joined by hyphens, like "buy-item"`);
@@ -49,6 +56,7 @@ function fromTemplate(root, rel, file, vars, manual = []) {
 
 export function createService(root, name) {
 	checkName(name);
+	checkNoSuffix(name, "Service");
 	return fromTemplate(root, `src/server/Services/${name}Service.luau`, "service.luau.tmpl", { Name: name }, [
 		"Validate every remote argument on the server; the bootstrap picks the service up automatically.",
 	]);
@@ -56,6 +64,7 @@ export function createService(root, name) {
 
 export function createController(root, name) {
 	checkName(name);
+	checkNoSuffix(name, "Controller");
 	return fromTemplate(root, `src/client/Controllers/${name}Controller.luau`, "controller.luau.tmpl", { Name: name }, [
 		"The bootstrap picks the controller up automatically.",
 	]);

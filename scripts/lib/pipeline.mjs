@@ -14,9 +14,14 @@ const TRANSITIONS = {
 };
 const KEYS = ["game", "stage", "nextCheckpoint", "slices", "waitingOnUser", "updatedAt"];
 
+// Lowercase, `/` separators, `.`/`..` segments and repeated slashes resolved, no trailing `/`.
 export function normalizePath(p) {
-	return String(p).toLowerCase().replaceAll("\\", "/").replace(/\/+$/, "");
+	const posix = String(p).toLowerCase().replaceAll("\\", "/");
+	return path.posix.normalize(posix).replace(/(.)\/+$/, "$1");
 }
+
+// Same path, or one is a folder holding the other.
+const overlaps = (a, b) => a === b || b.startsWith(`${a}/`) || a.startsWith(`${b}/`);
 
 export function statePath(root, game) {
 	return path.join(root, "design", game, "state.json");
@@ -61,9 +66,17 @@ export function addSlice(state, { id, name, files }) {
 }
 
 export function overlappingActive(state, files, excludeId) {
-	const want = new Set(files.map(normalizePath));
+	const want = files.map(normalizePath);
 	return state.slices
-		.filter((s) => s.id !== excludeId && ACTIVE.includes(s.status) && s.files.some((f) => want.has(normalizePath(f))))
+		.filter(
+			(s) =>
+				s.id !== excludeId &&
+				ACTIVE.includes(s.status) &&
+				s.files.some((f) => {
+					const have = normalizePath(f);
+					return want.some((w) => overlaps(w, have));
+				}),
+		)
 		.map((s) => s.id);
 }
 

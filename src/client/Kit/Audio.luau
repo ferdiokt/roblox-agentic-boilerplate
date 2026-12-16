@@ -3,6 +3,8 @@
 -- Uses the new Audio API (AudioPlayer -> AudioFader -> AudioDeviceOutput) and falls back to legacy
 -- Sound + SoundGroup when AudioPlayer cannot be created. Services are fetched lazily so the module
 -- loads anywhere. `AudioPlayer.Asset` verified against Roblox docs (AssetId is deprecated).
+-- Each handle owns one voice (an AudioPlayer with its Wire, or a Sound) until `handle.destroy()` or `bus.destroy()`.
+-- `play()` does nothing while the voice plays, so overlapping one-shots need a handle each: destroy it when done.
 
 local CONSTANTS = {
 	-- sound-roblox SR1: the bus graph is built on the client, once per player.
@@ -26,6 +28,7 @@ export type SoundOptions = {
 export type Handle = {
 	play: () -> (),
 	stop: () -> (),
+	destroy: () -> (),
 }
 
 export type BusOptions = {
@@ -146,6 +149,7 @@ function Audio.new(options: BusOptions?): Bus
 		end
 
 		local playing = false
+		local destroyed = false
 		local token = 0
 		local tween: Tween? = nil
 
@@ -173,7 +177,7 @@ function Audio.new(options: BusOptions?): Bus
 
 		local handle: Handle = {
 			play = function()
-				if playing then
+				if playing or destroyed then
 					return
 				end
 				playing = true
@@ -212,6 +216,17 @@ function Audio.new(options: BusOptions?): Bus
 				else
 					halt()
 				end
+			end,
+			-- Stops at once (no fade) and frees the voice; later play/stop calls do nothing.
+			destroy = function()
+				if destroyed then
+					return
+				end
+				destroyed = true
+				playing = false
+				token += 1
+				cancelTween()
+				voice:Destroy()
 			end,
 		}
 		return handle

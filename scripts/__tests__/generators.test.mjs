@@ -94,6 +94,14 @@ test("missing sentinel throws unchanged", () => {
 	assert.equal(f.read("src/shared/Remotes.luau"), before);
 });
 
+test("service and controller refuse a name that already has the suffix", () => {
+	const f = fixture();
+	assert.throws(() => createService(f.root, "CollectService"), /leave out the "Service" suffix/);
+	assert.throws(() => createController(f.root, "HudController"), /leave out the "Controller" suffix/);
+	assert.deepEqual(fs.readdirSync(path.join(f.root, "src/server/Services")), []);
+	assert.deepEqual(fs.readdirSync(path.join(f.root, "src/client/Controllers")), []);
+});
+
 test("bad kind or name throws", () => {
 	const f = fixture();
 	assert.throws(() => createRemote(f.root, "Buy", "stream"), /kind/);
@@ -161,4 +169,29 @@ test("CLI success creates a file; bad name exits 1 with no file", () => {
 	assert.ok(fs.readdirSync(path.join(f.root, "src/server/Services")).length === 1);
 	const usage = spawnSync("node", [cli, "bogus", "--root", f.root], { encoding: "utf8" });
 	assert.equal(usage.status, 2);
+	assert.match(usage.stderr, /<Name>Service\.luau \(the suffix is added/);
+});
+
+test("CLI feature and slice accept both <game> <slug> and <slug> --game <game>", () => {
+	const f = fixture();
+	const run = (...a) => spawnSync(process.execPath, [cli, ...a, "--root", f.root], { encoding: "utf8" });
+	assert.equal(run("feature", "collect", "--game", "demo").status, 0);
+	assert.ok(f.exists("design/demo/features/collect.md"));
+	assert.equal(run("feature", "demo", "shop").status, 0);
+	assert.ok(f.exists("design/demo/features/shop.md"));
+	assert.equal(run("slice", "collect-coins", "--game", "demo").status, 0);
+	assert.equal(run("slice", "demo", "shop").status, 0);
+	assert.match(f.read("design/demo/TECH-PLAN.md"), /### Slice 1: Collect Coins\n[\s\S]*### Slice 2: Shop\n/);
+	const before = f.read("design/demo/TECH-PLAN.md");
+	for (const bad of [
+		["feature", "demo", "x", "--game", "demo"],
+		["feature", "x", "--game"],
+		["service", "Coin", "--game", "demo"],
+		["slice", "--game", "demo"],
+	]) {
+		assert.equal(run(...bad).status, 2, bad.join(" "));
+	}
+	assert.equal(f.read("design/demo/TECH-PLAN.md"), before);
+	assert.ok(!f.exists("design/demo/features/x.md"));
+	assert.ok(!f.exists("src/server/Services/CoinService.luau"));
 });

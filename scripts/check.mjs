@@ -12,6 +12,7 @@ import {
 	missingToolMessage,
 	needsInstall,
 	needsTypes,
+	runSteps,
 } from "./lib/check-plan.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -69,27 +70,7 @@ async function execute(step) {
 }
 
 const steps = buildSteps({ profile, root, testFiles: discoverScriptTests(root) });
-const results = new Map();
-const pending = new Set(steps.map((s) => s.id));
-const byId = new Map(steps.map((s) => [s.id, s]));
-
-while (pending.size) {
-	const wave = [...pending].filter((id) => byId.get(id).needs.every((n) => !pending.has(n) || !byId.has(n)));
-	if (!wave.length) throw new Error("dependency cycle");
-	const done = await Promise.all(
-		wave.map((id) => {
-			const step = byId.get(id);
-			const blocked = step.needs.find((n) => results.get(n)?.status === "FAIL");
-			return blocked
-				? { id, label: step.label, status: "FAIL", out: `blocked: "${blocked}" failed\n` }
-				: execute(step);
-		}),
-	);
-	for (const r of done) {
-		results.set(r.id, r);
-		pending.delete(r.id);
-	}
-}
+const results = new Map((await runSteps(steps, execute)).map((r) => [r.id, r]));
 
 let pass = 0;
 let skip = 0;

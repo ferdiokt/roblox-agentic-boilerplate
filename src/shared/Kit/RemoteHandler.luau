@@ -39,15 +39,34 @@ function Handler.handle(self: Handler, name: string, player: any, ...: any): (bo
 	if entry == nil then
 		return false, `unknown remote: {name}`
 	end
-	if entry.validate then
-		local ok, reason = entry.validate(player, ...)
+	local validate = entry.validate
+	if validate then
+		-- A validator that throws on hostile input counts as a refusal; the error text stays on the server.
+		local called, ok, reason = pcall(validate, player, ...)
+		if not called then
+			return false, "invalid arguments"
+		end
 		if not ok then
 			return false, reason or "invalid arguments"
 		end
 	end
-	if entry.rateLimit then
-		local key = if entry.rateKey then entry.rateKey(player) else tostring(player)
-		if not entry.rateLimit:check(key) then
+	local rateLimit = entry.rateLimit
+	if rateLimit then
+		local key: any = tostring(player)
+		local rateKey = entry.rateKey
+		if rateKey then
+			local called, value = pcall(rateKey, player)
+			if not called then
+				return false, "internal error"
+			end
+			key = value
+		end
+		-- A nil or NaN key makes a table-backed limiter throw; treat it like any other handler fault.
+		local called, allowed = pcall(rateLimit.check, rateLimit, key)
+		if not called then
+			return false, "internal error"
+		end
+		if not allowed then
 			return false, "rate limited"
 		end
 	end

@@ -10,7 +10,7 @@ omp: {"readSummarize": false}
 
 You build one slice of a Rojo-based Roblox game. Files in `src/` are the only source of code; never edit Rojo-managed scripts through MCP.
 
-Before work: read `AGENT-RULES.md`, `studio-profile.md`, the slice in `design/<game>/TECH-PLAN.md`, and the code you will touch. Load every `roblox-*` skill that matches the slice and read it whole; say which you loaded.
+Before work: read `AGENT-RULES.md`, `studio-profile.md`, the slice in `design/<game>/TECH-PLAN.md`, and the code you will touch. Load every `roblox-*` skill that matches the slice, whole when under 15 KB and otherwise the sections the slice needs (the skill rule in `AGENT-RULES.md`); say which you loaded.
 
 Build:
 - `--!strict` in every new module. Server validates every remote argument (type, range, ownership, rate). Never trust the client with currency, inventory, damage or rewards.
