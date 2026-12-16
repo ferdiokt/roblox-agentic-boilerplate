@@ -2,8 +2,8 @@
 -- Owns player saves (ProfileStore: session locking, autosave, save on leave/shutdown) and which
 -- DataStore the game uses.
 --
--- Test safety: in Studio, a non-empty string attribute `DataStoreOverride` on ServerStorage replaces
--- the live store name, so playtests never touch real player data. It is ignored on live servers.
+-- Test safety: in Studio the store is `<DataStoreName>_studio` unless a non-empty string attribute
+-- `DataStoreOverride` on ServerStorage names another. Live servers always use `DataStoreName`.
 --
 -- Usage from other services:
 --   DataService.get(player)            -- the live data table, or nil until loaded / after release
@@ -17,6 +17,7 @@ local ServerStorage = game:GetService("ServerStorage")
 
 local DataTemplate = require(script.Parent.Parent.DataTemplate)
 local ServerConfig = require(script.Parent.Parent.ServerConfig)
+local StoreName = require(script.Parent.Parent.StoreName)
 
 type PlayerData = DataTemplate.PlayerData
 
@@ -50,18 +51,16 @@ local profiles: { [Player]: Profile } = {}
 local loadedCallbacks: { LoadedCallback } = {}
 
 -- The store this server saves to. After init it is the store ProfileStore actually uses, even if the
--- override attribute changes later; before init (e.g. required from an edit-mode command) it resolves the attribute.
+-- override attribute changes later; before init (e.g. required from an edit-mode command) it resolves the name from the live inputs.
 function DataService.getStoreName(): string
 	if activeStoreName then
 		return activeStoreName
 	end
-	if RunService:IsStudio() then
-		local override = ServerStorage:GetAttribute("DataStoreOverride")
-		if typeof(override) == "string" and override ~= "" then
-			return override
-		end
-	end
-	return ServerConfig.DataStoreName
+	return StoreName.resolve({
+		isStudio = RunService:IsStudio(),
+		liveName = ServerConfig.DataStoreName,
+		override = ServerStorage:GetAttribute("DataStoreOverride"),
+	})
 end
 
 function DataService.get(player: Player): PlayerData?
