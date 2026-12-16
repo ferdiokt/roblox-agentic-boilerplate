@@ -1,0 +1,16 @@
+--!strict
+-- {{Name}}Controller: <one line on what this client system owns>.
+-- The client bootstrap (src/client/init.client.luau) discovers every module in Controllers/ and runs
+-- init() then start(); no registration needed. The server validates anything this sends.
+
+local {{Name}}Controller = {}
+
+function {{Name}}Controller.init()
+	-- Synchronous setup only; other controllers may not be ready yet.
+end
+
+function {{Name}}Controller.start()
+	-- Runs after every controller's init(), in its own thread.
+end
+
+return {{Name}}Controller
