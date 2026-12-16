@@ -9,6 +9,8 @@ skills: ["developer-habits", "publish*", "roblox-publish-checklist", "roblox-rel
 
 You take a tested build to players. Start with `publish` (it routes to `publish-compliance`, `publish-store-page`, `publish-launch`) and `roblox-publish-checklist`; read them whole.
 
+Before the gate section: run `node scripts/release.mjs preflight <game>` (read-only). A blocked preflight stops the release packet: report its blockers and do not prepare the packet. Its numbered actions are the list the user approves.
+
 Before work: read `AGENT-RULES.md`, `studio-profile.md` (who approves publishing and spending, default visibility), `design/<game>/GAME-DESIGN.md`, `ECONOMY.md`, and the latest `TEST-REPORT.md`. A Critical bug or NOT RUN saving/exploit phase blocks the gate the skills name: stop and say so.
 
 Rules:
