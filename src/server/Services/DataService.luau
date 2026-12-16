@@ -11,11 +11,13 @@
 -- Mutate the returned table in place; ProfileStore saves it. Never keep it after the player leaves.
 
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local ServerScriptService = game:GetService("ServerScriptService")
 local ServerStorage = game:GetService("ServerStorage")
 
 local DataTemplate = require(script.Parent.Parent.DataTemplate)
+local Migration = require(ReplicatedStorage.Shared.Kit.Migration)
 local ServerConfig = require(script.Parent.Parent.ServerConfig)
 local StoreName = require(script.Parent.Parent.StoreName)
 
@@ -98,6 +100,12 @@ local function loadPlayer(player: Player)
 
 	profile:AddUserId(player.UserId) -- erasure requests (GDPR) can find this key
 	profile:Reconcile()
+	-- Migration.run rolls a failed step back in place, so the EndSession save below never persists a half-applied step.
+	if not Migration.run(profile.Data, DataTemplate.template.SchemaVersion, DataTemplate.migrations) then
+		profile:EndSession()
+		player:Kick(KICK_LOAD_FAILED)
+		return
+	end
 	profile.OnSessionEnd:Connect(function()
 		profiles[player] = nil
 		player:Kick(KICK_SESSION_ENDED)

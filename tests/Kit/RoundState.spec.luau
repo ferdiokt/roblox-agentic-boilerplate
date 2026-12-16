@@ -83,6 +83,12 @@ return function(t: any)
 			t.expect(machine.skip()).toBe("results")
 		end)
 
+		t.it("skip into a zero-duration phase continues to the next phase", function()
+			local machine = newMachine({ lobby = 5, intermission = 0, active = 30, results = 5 })
+			t.expect(machine.skip()).toBe("active")
+			t.expect(machine.remaining()).toBe(30)
+		end)
+
 		t.it("rejects invalid durations", function()
 			for _, bad in { -1, 0 / 0, math.huge, "5" } do
 				t.expect(function()
