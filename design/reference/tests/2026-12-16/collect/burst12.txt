@@ -1,0 +1,1 @@
+  "result": "{\"taken\":5,\"coins\":8}",

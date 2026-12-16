@@ -1,0 +1,10 @@
+```json
+{
+  "code_result": "0",
+  "code_output": [],
+  "satisfied": true,
+  "value": "true",
+  "polls": 2,
+  "elapsed_ms": 441
+}
+```

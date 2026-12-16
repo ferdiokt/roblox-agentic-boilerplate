@@ -1,0 +1,8 @@
+```json
+{
+  "ok": true,
+  "bridge": "ok",
+  "result": "Coins: 2",
+  "output": []
+}
+```
