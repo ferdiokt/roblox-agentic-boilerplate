@@ -52,8 +52,8 @@ Rojo (version pinned in `rokit.toml`). Run `rojo serve` in the repo root and con
 - The live name is `DataStoreName` in `src/server/ServerConfig.luau`. Player saves go through `DataService` (ProfileStore, `DataService.get(player)` / `DataService.onLoaded`); nothing else opens a DataStore by name. The data shape is `src/server/DataTemplate.luau`.
 - **Default:** in Studio with no override, the store is `<DataStoreName>_studio`, so a playtest never touches live data. Live servers always use `DataStoreName`; they ignore any override.
 - **Per-run override (edit mode, before Play):** `TestTools.swapStore()` sets a fresh `DataStoreOverride` on ServerStorage. `TestTools.restoreStore()` clears it (end of every run).
-- **Verify (in Play):** `eval_server_runtime` -> `return require(game.ServerScriptService.Server.Services.DataService).getStoreName()` must return the `_studio` or test name, never the live name. If not, stop.
-- A Rojo re-sync does **not** reset the override (Rojo does not manage ServerStorage attributes); restore it so later sessions fall back to the `_studio` default.
+- **Verify (in Play):** `eval_server_runtime` -> `return require(game.ServerScriptService.Server.Services.DataService).getStoreName()` must equal the name `swapStore()` returned, never the live name. If not, stop. The full call sequence is in `verify-game` sections 1, 2 and 5.
+- A Rojo re-sync does **not** reset the override (Rojo does not manage ServerStorage attributes); call `TestTools.restoreStore()` so later sessions fall back to the `_studio` default.
 
 ## Dev hooks
 `ServerScriptService.Server.DevHooks` (`src/server/DevHooks.luau`), Studio-only. The MCP's `eval_server_runtime` shares the game's require cache, so call it directly:

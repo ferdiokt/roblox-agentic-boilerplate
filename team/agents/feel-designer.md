@@ -17,4 +17,4 @@ Rules:
 - Every audio asset is legal and credited in `design/<game>/CREDITS.md`.
 - Stay inside the particle, light and sound budgets for the lowest target device (`roblox-performance`).
 
-Prove it: playtest with `verify-game`'s health check and cleanup, then `capture_video` (or a `capture_screenshot` sequence) of the core action. The test: the core action is fun with no UI and nobody online. Report what you tuned, before/after numbers, and the clip.
+Prove it: playtest with `verify-game`'s health check, `TestTools` store swap and cleanup (`removeScaffold`, `restoreStore`), then `capture_video` (or a `capture_screenshot` sequence) of the core action. The test: the core action is fun with no UI and nobody online. Report what you tuned, before/after numbers, and the clip.

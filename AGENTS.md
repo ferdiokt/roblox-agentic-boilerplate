@@ -7,7 +7,7 @@ A Roblox game built by a team of AI agents, in whichever coding agent the user r
 - **Agent team** is defined once in `team/`: `team/agents/*.md` (one per agent), `team/team.json` (model per seat and tool, the MCP server). `node scripts/harness.mjs` writes each coding agent's own files from it (gitignored). Change an agent in `team/` and rerun the script; never edit the generated files. Skills live in `.agents/skills/`.
 - **Studio** is reached through the `robloxstudio` MCP (chrrxs/robloxstudio-mcp, pinned in `team/team.json`): solo and multiplayer playtests, live eval, logs, screenshots, profiling. Load `roblox-studio-mcp` before using it.
 - The map, models and Studio-built content live in the place, not git.
-- `studio-profile.md`: audience, hard rules, DataStore test swap, dev hooks. Design docs: `design/<game>/`.
+- `studio-profile.md`: audience, hard rules, DataStore test swap (`TestTools`, driven by `verify-game`), dev hooks. Design docs: `design/<game>/`.
 - **Data**: `src/server/Services/DataService.luau` saves through ProfileStore (session-locked; Wally package in `ServerPackages/`). The profile shape is `src/server/DataTemplate.luau`; bump `SchemaVersion` and add a migration when it changes.
 - **Project checks** for any code change (specs live in `tests/*.spec.luau`; pure logic gets a spec; a green run with zero tests is a failure):
   - `node scripts/check.mjs --quick`: format, lint, Lune tests, Node tests.
