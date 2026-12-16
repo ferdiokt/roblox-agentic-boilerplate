@@ -26,3 +26,4 @@ globalTypes.d.luau
 /.agents/mcp_config.json
 /.opencode/
 /opencode.json
+.cache/
