@@ -32,6 +32,11 @@ return function(t: any)
 			t.expect(isJsonSafe(DataTemplate.template)).toBe(true)
 		end)
 
+		t.it("exports a frozen, empty migrations table", function()
+			t.expect(table.isfrozen(DataTemplate.migrations)).toBe(true)
+			t.expect(next(DataTemplate.migrations)).toBe(nil)
+		end)
+
 		t.it("is frozen so a service cannot change the shared module", function()
 			t.expect(function()
 				(DataTemplate :: any).template = {}
