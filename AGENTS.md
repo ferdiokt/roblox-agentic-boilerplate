@@ -55,14 +55,26 @@ Some vendored skills name skills or tools this project doesn't have. Use these i
 Model per seat and tool: `seats` in `team/team.json`. Give every dispatch the full context the agent needs (game folder, the stage, the slice, files to touch, the approval already given): agents don't see this conversation.
 
 ## Where the game stands: `design/<game>/STATUS.md`
-Read it first in every session; it is how a new session (or another coding agent) picks up the work. Update it whenever a stage, slice or gate changes, before you end a turn. Keep it short and current, not a log (history goes in `DECISIONS.md`):
+Read it first in every session; it is how a new session (or another coding agent) picks up the work. It is generated from `design/<game>/state.json` by `scripts/pipeline.mjs`: never hand-edit `STATUS.md`, change the ledger with the CLI (it rewrites both files on success only). Update it whenever a stage, slice or gate changes, before you end a turn: `set` for stage, checkpoint and waiting-on-user, the slice commands for slices. Keep it short and current, not a log (history goes in `DECISIONS.md`):
+
+```bash
+node scripts/pipeline.mjs init <stage> --game <game>
+node scripts/pipeline.mjs add-slice <id> <name> --files <p1,p2,..> --game <game>
+node scripts/pipeline.mjs start <id> --agent <agentId> --game <game>
+node scripts/pipeline.mjs move <id> <review|qa|fix|done> [--agent <agentId>] --game <game>
+node scripts/pipeline.mjs block <id> <reason...> --game <game>   # and: unblock <id>
+node scripts/pipeline.mjs set [--stage <s>] [--checkpoint <H1|H2|H3>] [--waiting <text>] --game <game>   # move the stage/checkpoint, record what waits on the user (--waiting "" clears it)
+node scripts/pipeline.mjs next --game <game>                     # and: status
+```
+
+The generated file looks like this:
 
 ```markdown
 # <Game> status
 Stage: <pipeline stage> | Next checkpoint: H1/H2/H3
-Current: <slice or task in progress, who has it, what "done" means>
-Done: <stages and slices finished, one line each, newest first>
-Parked: <item, why, what it waits on>
+Active: <id> <status> <ownerAgent>
+Done: <ids or none>
+Blocked: <id> <reason>
 Waiting on the user: <only checkpoint items and outward actions>
 Next: <the very next action>
 ```
@@ -118,7 +130,8 @@ Follow `roblox-game-creation` stage by stage; it names each stage's skill and ou
 - Before each dispatch run `node scripts/context.mjs <game> <slice>`. It writes `.context/<game>/<slice>.md` (gitignored) and prints the path; on error it exits 1 (fix `TECH-PLAN.md`'s `### Slice <n>: <Title>` and its `Files:` list first).
 - Pass that printed path to the builder, the reviewer and QA instead of pasting the plan.
 - Fix rounds go to the **same builder**: resume it via `agent://<id>` (write to it) rather than starting a fresh one.
-- Record each agent id (builder, reviewer, QA) per slice in the ledger (`STATUS.md` Current line) so a later round or session can resume it.
+- Start a slice only when its files do not overlap an active slice (`start` refuses and changes nothing); non-overlapping slices may run build, review and QA concurrently.
+- Record the builder agent id with `start`/`move --agent` so a fix round can resume that builder; note reviewer and QA ids in `DECISIONS.md`.
 
 **Phase 10 (blind first-time player):** `qa-tester` prepares the brief and stops with `READY_FOR_BLIND_TEST`. Then you spawn `blind-playtester` three times, **one after another**, each a fresh agent given only the brief (`testing-first-time-player` "The exact prompt"); never resume one, never use another agent type. Send the three reports to the same `qa-tester` (message or resume it; if your tool can't, start a fresh `qa-tester` with the brief, the report folder and the three reports) to finish the report. Run it before H2 and before H3.
 
