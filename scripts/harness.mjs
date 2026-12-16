@@ -7,6 +7,8 @@
 //   node scripts/harness.mjs                    regenerate the last selection (first run: all)
 //   node scripts/harness.mjs claude codex       generate only these; files of the others are removed
 //   node scripts/harness.mjs all                every harness
+//   node scripts/harness.mjs --check [harness]  write nothing; list MISSING/DIFF/STALE files, exit 1 on drift
+//   --root <dir>                                use <dir> as the repo root (both modes)
 //
 // Generated files are gitignored and listed in .harness.json; only files listed there are ever deleted.
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmdirSync, rmSync, writeFileSync } from "node:fs";
@@ -14,12 +16,19 @@ import { dirname, join, resolve } from "node:path";
 
 const HARNESSES = ["omp", "claude", "codex", "cursor", "antigravity", "opencode"];
 const ACCESS = ["full", "read-only", "blind"];
-const root = resolve(import.meta.dirname, "..");
+const argv = process.argv.slice(2);
+const rootAt = argv.indexOf("--root");
+if (rootAt >= 0 && !argv[rootAt + 1]) {
+	console.error("--root needs a directory");
+	process.exit(2);
+}
+const root = rootAt >= 0 ? resolve(argv[rootAt + 1]) : resolve(import.meta.dirname, "..");
+const checkOnly = argv.includes("--check");
 const statePath = join(root, ".harness.json");
 const team = JSON.parse(readFileSync(join(root, "team", "team.json"), "utf8"));
 const state = existsSync(statePath) ? JSON.parse(readFileSync(statePath, "utf8")) : { harnesses: HARNESSES, files: [], dirs: [] };
 
-const args = process.argv.slice(2);
+const args = argv.filter((a, i) => a !== "--check" && a !== "--root" && (rootAt < 0 || i !== rootAt + 1));
 const unknown = args.filter(a => a !== "all" && !HARNESSES.includes(a));
 if (unknown.length) {
 	console.error(`unknown harness: ${unknown.join(", ")}\nchoose from: all, ${HARNESSES.join(", ")}`);
@@ -217,6 +226,42 @@ for (const h of selected) {
 	const out = writers[h]();
 	Object.assign(files, out.files);
 	Object.assign(dirs, out.dirs ?? {});
+}
+
+if (checkOnly) {
+	const listing = dir =>
+		existsSync(dir)
+			? readdirSync(dir, { recursive: true, withFileTypes: true })
+					.filter(e => e.isFile() && !e.name.endsWith(".vendored.json"))
+					.map(e => join(e.parentPath, e.name).slice(dir.length + 1).replaceAll("\\", "/"))
+					.sort()
+			: [];
+	const drift = [];
+	for (const [rel, content] of Object.entries(files)) {
+		const path = join(root, rel);
+		if (!existsSync(path)) drift.push(`MISSING ${rel}`);
+		else if (readFileSync(path, "utf8") !== content) drift.push(`DIFF ${rel}`);
+	}
+	for (const [rel, from] of Object.entries(dirs)) {
+		const path = join(root, rel);
+		const want = listing(join(root, from));
+		const have = listing(path);
+		if (!existsSync(path)) drift.push(`MISSING ${rel}`);
+		for (const f of want) {
+			if (!have.includes(f)) drift.push(`MISSING ${rel}/${f}`);
+			else if (!readFileSync(join(root, from, f)).equals(readFileSync(join(path, f)))) drift.push(`DIFF ${rel}/${f}`);
+		}
+		for (const f of have) if (!want.includes(f)) drift.push(`STALE ${rel}/${f}`);
+	}
+	for (const rel of [...state.files.filter(f => !(f in files)), ...state.dirs.filter(d => !(d in dirs))]) {
+		if (existsSync(join(root, rel))) drift.push(`STALE ${rel}`);
+	}
+	if (drift.length) {
+		console.log(`${drift.join("\n")}\nharness files are out of date: run node scripts/harness.mjs`);
+		process.exit(1);
+	}
+	console.log("harness files up to date");
+	process.exit(0);
 }
 
 let written = 0;
