@@ -9,13 +9,9 @@ A Roblox game built by a team of AI agents, in whichever coding agent the user r
 - The map, models and Studio-built content live in the place, not git.
 - `studio-profile.md`: audience, hard rules, DataStore test swap, dev hooks. Design docs: `design/<game>/`.
 - **Data**: `src/server/Services/DataService.luau` saves through ProfileStore (session-locked; Wally package in `ServerPackages/`). The profile shape is `src/server/DataTemplate.luau`; bump `SchemaVersion` and add a migration when it changes.
-- **Project checks** for any code change, in order:
-  1. `wally install`
-  2. `stylua --check src tests`
-  3. `selene src`
-  4. `lune run test` (specs in `tests/*.spec.luau`; pure logic gets a spec)
-  5. type check: `rojo sourcemap default.project.json -o sourcemap.json`, then `luau-lsp analyze --platform roblox --defs globalTypes.d.luau --sourcemap sourcemap.json --ignore "**/ServerPackages/**" src` (the init script downloads `globalTypes.d.luau`)
-  6. `rojo build -o build.rbxl` (delete the file after)
+- **Project checks** for any code change (specs live in `tests/*.spec.luau`; pure logic gets a spec; a green run with zero tests is a failure):
+  - `node scripts/check.mjs --quick`: format, lint, Lune tests, Node tests.
+  - `node scripts/check.mjs`: quick, plus stale installs (`wally install`), `globalTypes.d.luau`, the strict type check and `rojo build`.
 
 ## Roblox skills
 Before changing, fixing, reviewing or planning anything in this Roblox project:

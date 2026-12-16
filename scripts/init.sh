@@ -168,19 +168,8 @@ git config user.email >/dev/null 2>&1 ||
 
 if [ "$SKIP_CHECKS" -eq 0 ]; then
 	step "Checks"
-	stylua --check src tests
-	ok "stylua --check src tests"
-	selene src
-	ok "selene src"
-	lune run test
-	ok "lune run test"
-	rojo sourcemap default.project.json -o sourcemap.json
-	luau-lsp analyze --platform roblox --defs globalTypes.d.luau --sourcemap sourcemap.json --ignore "**/ServerPackages/**" src
-	ok "luau-lsp analyze"
-	tmp="$(mktemp -d)"
-	trap 'rm -rf "$tmp"' EXIT
-	rojo build -o "$tmp/$PROJECT_ID.rbxl"
-	ok "rojo build"
+	node scripts/check.mjs
+	ok "node scripts/check.mjs"
 fi
 
 step "Done. Next:"
