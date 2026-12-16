@@ -40,7 +40,11 @@ local function remove(items: { [string]: number }, id: string, amount: number): 
 		return false
 	end
 	local left = have - amount
-	items[id] = if left == 0 then nil else left
+	if left == 0 then
+		items[id] = nil
+	else
+		items[id] = left
+	end
 	return true
 end
 
