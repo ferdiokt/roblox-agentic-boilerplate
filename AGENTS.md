@@ -86,7 +86,7 @@ The user reviews the game **three times**. Everywhere else, run the pipeline wit
 |---|---|---|
 | **H1 Direction** | after the pitches and the brief for the picked pitch | the 3-5 pitches with your recommended one, its `GAME-DESIGN.md` 5-line summary and verdict. The user picks or redirects; nothing is built before this. |
 | **H2 First playable** | when the core loop is playable solo end to end (tracer slice + the slices it needs), Phases 0-4 passed and the blind first-time-player test run | how to play it in Studio, a `capture_video` clip or screenshot sheet, the blind testers' summary, and the `DECISIONS.md` lines since H1. The user says keep going or what to change. |
-| **H3 Release** | after the full milestone test (Phases 0-11) and the release packet are ready | `TEST-REPORT.md` summary, `RELEASE.md`, the price list, the store page, and the **numbered list of outward actions**. The user approves actions by number in one reply; anything not named stays undone. |
+| **H3 Release** | after the full milestone test (Phases 0-11) and the release packet are ready | the `node scripts/release.mjs preflight <game>` result (a blocked preflight means no H3), `TEST-REPORT.md` summary, `RELEASE.md`, the price list, the store page, and the **numbered list of outward actions**. The user approves actions by number in one reply; anything not named stays undone. |
 
 **Run on your own between checkpoints:**
 - Pick the next stage or slice, dispatch, check the output files yourself, dispatch the reviewer, loop on findings.
