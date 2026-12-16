@@ -62,15 +62,13 @@ export function buildContextPack({ root, game, slice }) {
 	out.push("## Files", "");
 	for (const f of files) {
 		const abs = path.join(root, f);
-		if (!fs.existsSync(abs) || !fs.statSync(abs).isFile()) {
-			out.push(`### \`${f}\` (missing)`, "");
-			continue;
-		}
-		out.push(`### \`${f}\``, "", "```", read(abs), "```", "");
+		const present = fs.existsSync(abs) && fs.statSync(abs).isFile();
+		out.push(`- \`${f}\`${present ? "" : " (missing)"}`);
 	}
+	out.push("");
 
 	out.push("## Features", "");
-	if (proves.length === 0) out.push("(none listed)", "");
+	if (proves.length === 0) out.push("(no Proves: list)", "");
 	for (const f of proves) {
 		const abs = path.join(root, f);
 		out.push(`### \`${f}\``, "", fs.existsSync(abs) && fs.statSync(abs).isFile() ? read(abs) : "(not written yet)", "");
@@ -78,7 +76,7 @@ export function buildContextPack({ root, game, slice }) {
 
 	out.push("## Decisions (last 20 lines)", "");
 	const dec = path.join(root, "design", game, "DECISIONS.md");
-	const decLines = fs.existsSync(dec) ? read(dec).split("\n").filter((l) => l.trim() !== "") : [];
+	const decLines = fs.existsSync(dec) ? read(dec).split("\n") : [];
 	out.push(decLines.length ? decLines.slice(-20).join("\n") : "(none)", "");
 	return out.join("\n");
 }
