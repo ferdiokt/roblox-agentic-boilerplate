@@ -9,6 +9,7 @@ type Kind = "RemoteEvent" | "UnreliableRemoteEvent" | "RemoteFunction"
 
 local DEFINITIONS: { [string]: Kind } = {
 	-- PurchaseItem = "RemoteEvent",
+	-- GENERATED REMOTES (new.mjs inserts here)
 }
 
 local FOLDER_NAME = "Remotes"

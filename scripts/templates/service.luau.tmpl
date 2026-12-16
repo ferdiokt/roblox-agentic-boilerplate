@@ -1,0 +1,16 @@
+--!strict
+-- {{Name}}Service: <one line on what this service owns>.
+-- The server bootstrap (src/server/init.server.luau) discovers every module in Services/ and runs
+-- init() then start(); no registration needed. Validate every remote argument on the server.
+
+local {{Name}}Service = {}
+
+function {{Name}}Service.init()
+	-- Synchronous setup only; other services may not be ready yet.
+end
+
+function {{Name}}Service.start()
+	-- Runs after every service's init(), in its own thread.
+end
+
+return {{Name}}Service

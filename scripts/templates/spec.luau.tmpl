@@ -1,0 +1,10 @@
+--!strict
+local {{Name}} = require("{{Require}}")
+
+return function(t: any)
+	t.describe("{{Name}}", function()
+		t.it("loads (replace with a real behavior)", function()
+			t.expect(type({{Name}})).toBe("table")
+		end)
+	end)
+end

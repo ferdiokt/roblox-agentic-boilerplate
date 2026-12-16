@@ -22,3 +22,4 @@ Short rules for every specialist. The producer's pipeline is in `AGENTS.md`; you
 - Never publish, upload, price or spend without explicit yes.
 - Report in 15 lines or fewer unless a report file is named.
 - Include changed files, playtests, log errors and unverified items.
+- Scaffold with `node scripts/new.mjs <service|controller|remote|spec|feature|slice> ...`, not by hand.

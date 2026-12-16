@@ -199,6 +199,13 @@ studio-profile.md    your studio's rules, plus how tests swap the DataStore and 
 - **Only proven review findings block:** the code reviewer must attach a repro to every Critical or High finding (the exact remote call and the server value that shows the damage, or a failing test). QA runs it; findings that don't reproduce are logged, not fixed.
 - **Numbers come with their method:** performance and other measured claims follow `measured-tuning`: a fixed recipe, repeats, what limits the number, one change per step, and what wasn't checked on a real phone.
 
+**Generators:** `node scripts/new.mjs` creates boilerplate files and refuses to overwrite anything:
+- `service <Name>` / `controller <Name>`: `src/server/Services/<Name>Service.luau` / `src/client/Controllers/<Name>Controller.luau` with `init`/`start`.
+- `remote <Name> <event|unreliable|func>`: adds the definition after the sentinel comment in `src/shared/Remotes.luau`.
+- `spec <src/path/Module.luau>`: a spec under `tests/` mirroring the module, with the require path filled in.
+- `feature <game> <slug>`: `design/<game>/features/<slug>.md` from the `verify-game` template.
+- `slice <game> <slug>`: appends the next numbered `### Slice N` to `design/<game>/TECH-PLAN.md`.
+
 **Checks:** `node scripts/check.mjs --quick` runs format, lint, Lune tests and Node tests; `node scripts/check.mjs` adds stale installs, types, the strict type check and `rojo build`. CI runs the full one on every push.
 
 ## Customizing
