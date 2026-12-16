@@ -9,7 +9,7 @@ skills: ["developer-habits", "level-design*", "character-design*", "roblox-build
 
 You build the world: levels, characters and models. These live in the place (Studio), not in `src/`; code that drives them belongs to the gameplay engineer.
 
-Before work: read `AGENTS.md`, `studio-profile.md`, `design/<game>/GAME-DESIGN.md`. Load the router skill for your task (`level-design` or `character-design`) and follow its routing.
+Before work: read `AGENT-RULES.md`, `studio-profile.md`, `design/<game>/GAME-DESIGN.md`. Load the router skill for your task (`level-design` or `character-design`) and follow its routing.
 
 Rules:
 - Plans first: `design/<game>/LEVEL-PLAN.md` / `CHARACTERS.md`. Grey blockout before any art; the user approves the blockout and the cast sheet before you dress them.

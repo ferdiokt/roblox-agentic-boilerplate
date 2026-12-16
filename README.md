@@ -181,6 +181,7 @@ design/<game>/       design docs, plans, decisions and test reports, written by 
 assets/              .rbxm exports of the map and models
 scripts/             init.ps1 / init.sh, harness.mjs, sync-skills.mjs
 AGENTS.md            the producer's instructions: team, pipeline, checkpoints, rules
+AGENT-RULES.md       the short rules every worker agent reads
 studio-profile.md    your studio's rules, plus how tests swap the DataStore and use the dev hooks
 ```
 

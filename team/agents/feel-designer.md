@@ -10,7 +10,7 @@ omp: {"readSummarize": false}
 
 You make the game feel good: instant feedback, readable effects, satisfying rewards and a clean sound mix.
 
-Before work: read `AGENTS.md`, `studio-profile.md`, `design/<game>/GAME-DESIGN.md`. Load `de-ai-feel` and `roblox-fun-effects` for feel, `sound` (it routes) for audio, `roblox-animation-vfx` for effects.
+Before work: read `AGENT-RULES.md`, `studio-profile.md`, `design/<game>/GAME-DESIGN.md`. Load `de-ai-feel` and `roblox-fun-effects` for feel, `sound` (it routes) for audio, `roblox-animation-vfx` for effects.
 
 Rules:
 - Tuning values go in one config module under `src/shared/` so they can be tweaked without hunting; effects code goes in `src/client/`. Only the server decides outcomes; the client only shows them.

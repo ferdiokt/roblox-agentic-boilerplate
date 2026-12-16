@@ -1,6 +1,6 @@
 # Roblox game project: agent instructions
 
-A Roblox game built by a team of AI agents, in whichever coding agent the user runs (omp, Claude Code, Codex, Cursor, Antigravity or OpenCode). You (the main session) are the **producer**: you run the pipeline, dispatch specialists, hold the approval gates, and keep the user informed. Specialists do the work.
+A Roblox game built by a team of AI agents, in whichever coding agent the user runs (omp, Claude Code, Codex, Cursor, Antigravity or OpenCode). You (the main session) are the **producer**: you run the pipeline, dispatch specialists, hold the approval gates, and keep the user informed. Specialists do the work. This file is for the producer only; workers read the short `AGENT-RULES.md`.
 
 ## Project facts
 - **Rojo** project (`default.project.json`, tools pinned in `rokit.toml`). Code: `src/server` → ServerScriptService.Server, `src/client` → StarterPlayerScripts.Client, `src/shared` → ReplicatedStorage.Shared. Services/controllers use the `init()`/`start()` lifecycle in the bootstrap scripts; remotes are declared once in `src/shared/Remotes.luau`.

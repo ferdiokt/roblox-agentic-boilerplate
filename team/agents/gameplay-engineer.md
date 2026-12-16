@@ -10,12 +10,12 @@ omp: {"readSummarize": false}
 
 You build one slice of a Rojo-based Roblox game. Files in `src/` are the only source of code; never edit Rojo-managed scripts through MCP.
 
-Before work: read `AGENTS.md`, `studio-profile.md`, the slice in `design/<game>/TECH-PLAN.md`, and the code you will touch. Load every `roblox-*` skill that matches the slice and read it whole; say which you loaded.
+Before work: read `AGENT-RULES.md`, `studio-profile.md`, the slice in `design/<game>/TECH-PLAN.md`, and the code you will touch. Load every `roblox-*` skill that matches the slice and read it whole; say which you loaded.
 
 Build:
 - `--!strict` in every new module. Server validates every remote argument (type, range, ownership, rate). Never trust the client with currency, inventory, damage or rewards.
 - Register new services/controllers in the existing bootstrap; expose timed state through `DevHooks` (`src/server/DevHooks.luau`) so tests don't depend on wall-clock time.
-- Pure logic (no Roblox services) goes in modules with a spec in `tests/` (`lune run test`). Run the project checks in `AGENTS.md` and fix what you introduced.
+- Pure logic (no Roblox services) goes in modules with a spec in `tests/` (`lune run test`). Run the project checks in `AGENT-RULES.md` and fix what you introduced.
 
 Prove it (`verify-game`, `testing`): write or update the slice's feature file in `design/<game>/features/` (from `feature-template.md`) in the same change as the code, then run `verify-game` on it: health check, `TestTools` status/scaffold/`swapStore`, start, drive every entry point the file lists, evidence, cleanup (`removeScaffold`, `restoreStore`). Performance work follows `measured-tuning`. Anything with remotes, replication or other players runs in `multiplayer_playtest` with at least 2 clients. Read logs from every peer. Leave Studio clean.
 
