@@ -12,6 +12,7 @@ import {
 	moveSlice,
 	nextAction,
 	renderStatus,
+	setFields,
 	saveState,
 	startSlice,
 	statePath,
@@ -25,6 +26,7 @@ const USAGE = `usage: node scripts/pipeline.mjs <cmd> --game <game> [--root <dir
   move <id> <${STATUSES.filter((s) => s !== "pending" && s !== "blocked").join("|")}> [--agent <agentId>]
   block <id> <reason...>
   unblock <id>
+  set [--stage <stage>] [--checkpoint <H1|H2|H3>] [--waiting <text>]   (at least one)
   next
   status`;
 
@@ -47,14 +49,17 @@ const root = path.resolve(flag("--root") ?? process.cwd());
 const files = flag("--files");
 const agent = flag("--agent");
 const checkpoint = flag("--checkpoint");
+const stage = flag("--stage");
+const waiting = flag("--waiting");
 const [cmd, ...rest] = args;
 if (!game || !cmd || args.some((a) => a.startsWith("--"))) usage();
 
-const need = { init: [1, 1], "add-slice": [2, 2], start: [1, 1], move: [2, 2], unblock: [1, 1], next: [0, 0], status: [0, 0] };
+const need = { init: [1, 1], "add-slice": [2, 2], start: [1, 1], move: [2, 2], unblock: [1, 1], set: [0, 0], next: [0, 0], status: [0, 0] };
 const [min, max] = Object.hasOwn(need, cmd) ? need[cmd] : cmd === "block" ? [2, Infinity] : usage();
 if (rest.length < min || rest.length > max) usage();
 if (cmd === "add-slice" && !files) usage();
 if (cmd === "start" && !agent) usage();
+if (cmd === "set" && stage == null && checkpoint == null && waiting == null) usage();
 
 const dir = path.dirname(statePath(root, game));
 function commit(state) {
@@ -76,6 +81,7 @@ try {
 			} else if (cmd === "start") startSlice(state, rest[0], agent);
 			else if (cmd === "move") moveSlice(state, rest[0], rest[1], agent ?? undefined);
 			else if (cmd === "block") blockSlice(state, rest[0], rest.slice(1).join(" "));
+			else if (cmd === "set") setFields(state, { stage, nextCheckpoint: checkpoint, waitingOnUser: waiting });
 			else unblockSlice(state, rest[0]);
 			commit(state);
 		}

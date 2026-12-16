@@ -55,7 +55,7 @@ Some vendored skills name skills or tools this project doesn't have. Use these i
 Model per seat and tool: `seats` in `team/team.json`. Give every dispatch the full context the agent needs (game folder, the stage, the slice, files to touch, the approval already given): agents don't see this conversation.
 
 ## Where the game stands: `design/<game>/STATUS.md`
-Read it first in every session; it is how a new session (or another coding agent) picks up the work. It is generated from `design/<game>/state.json` by `scripts/pipeline.mjs`: never hand-edit `STATUS.md`, change the ledger with the CLI (it rewrites both files on success only). Keep it short and current, not a log (history goes in `DECISIONS.md`):
+Read it first in every session; it is how a new session (or another coding agent) picks up the work. It is generated from `design/<game>/state.json` by `scripts/pipeline.mjs`: never hand-edit `STATUS.md`, change the ledger with the CLI (it rewrites both files on success only). Update it whenever a stage, slice or gate changes, before you end a turn: `set` for stage, checkpoint and waiting-on-user, the slice commands for slices. Keep it short and current, not a log (history goes in `DECISIONS.md`):
 
 ```bash
 node scripts/pipeline.mjs init <stage> --game <game>
@@ -63,6 +63,7 @@ node scripts/pipeline.mjs add-slice <id> <name> --files <p1,p2,..> --game <game>
 node scripts/pipeline.mjs start <id> --agent <agentId> --game <game>
 node scripts/pipeline.mjs move <id> <review|qa|fix|done> [--agent <agentId>] --game <game>
 node scripts/pipeline.mjs block <id> <reason...> --game <game>   # and: unblock <id>
+node scripts/pipeline.mjs set [--stage <s>] [--checkpoint <H1|H2|H3>] [--waiting <text>] --game <game>   # move the stage/checkpoint, record what waits on the user (--waiting "" clears it)
 node scripts/pipeline.mjs next --game <game>                     # and: status
 ```
 

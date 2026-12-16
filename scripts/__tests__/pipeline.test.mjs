@@ -224,3 +224,54 @@ test("CLI next and status print without writing", () => {
 	assert.ok(fs.readFileSync(statePath(root)).equals(bytes));
 	assert.equal(fs.existsSync(path.join(root, "design", "g", "STATUS.md")), false);
 });
+
+test("unblock refuses when restored active slice overlaps another active slice", () => {
+	const s = two();
+	startSlice(s, "s1", "a");
+	blockSlice(s, "s1", "r");
+	startSlice(s, "s2", "b");
+	const before = JSON.stringify(s);
+	assert.throws(() => unblockSlice(s, "s1"), /files overlap active slice\(s\): s2/);
+	assert.equal(JSON.stringify(s), before);
+});
+
+test("CLI refused unblock exits 1 and leaves state.json identical", () => {
+	const root = seeded();
+	assert.equal(cli(root, "start", "s1", "--agent", "a").status, 0);
+	assert.equal(cli(root, "block", "s1", "waiting", "on", "asset").status, 0);
+	assert.equal(cli(root, "start", "s2", "--agent", "b").status, 0);
+	const bytes = fs.readFileSync(statePath(root));
+	const status = fs.readFileSync(path.join(root, "design", "g", "STATUS.md"));
+	const r = cli(root, "unblock", "s1");
+	assert.equal(r.status, 1);
+	assert.match(r.stderr, /files overlap active slice\(s\): s2/);
+	assert.ok(fs.readFileSync(statePath(root)).equals(bytes));
+	assert.ok(fs.readFileSync(path.join(root, "design", "g", "STATUS.md")).equals(status));
+});
+
+test("CLI set updates stage, checkpoint and waiting, and re-renders STATUS.md", () => {
+	const root = seeded();
+	const r = cli(root, "set", "--stage", "polish", "--checkpoint", "H3", "--waiting", "H3 release approval");
+	assert.equal(r.status, 0);
+	const s = JSON.parse(fs.readFileSync(statePath(root), "utf8"));
+	assert.deepEqual([s.stage, s.nextCheckpoint, s.waitingOnUser], ["polish", "H3", "H3 release approval"]);
+	const md = fs.readFileSync(path.join(root, "design", "g", "STATUS.md"), "utf8");
+	assert.match(md, /Stage: polish \| Next checkpoint: H3/);
+	assert.match(md, /Waiting on the user: H3 release approval/);
+	assert.equal(cli(root, "set", "--waiting", "").status, 0);
+	assert.equal(JSON.parse(fs.readFileSync(statePath(root), "utf8")).waitingOnUser, "");
+	assert.equal(JSON.parse(fs.readFileSync(statePath(root), "utf8")).stage, "polish");
+});
+
+test("CLI set failure paths leave files unchanged", () => {
+	const root = seeded();
+	const bytes = fs.readFileSync(statePath(root));
+	assert.equal(cli(root, "set").status, 2);
+	assert.equal(cli(root, "set", "--stage").status, 2);
+	assert.ok(fs.readFileSync(statePath(root)).equals(bytes));
+	const empty = tmp();
+	const r = cli(empty, "set", "--stage", "x");
+	assert.equal(r.status, 1);
+	assert.match(r.stderr, /missing state.json for g/);
+	assert.equal(fs.existsSync(path.join(empty, "design")), false);
+});

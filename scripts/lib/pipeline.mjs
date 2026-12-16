@@ -60,10 +60,10 @@ export function addSlice(state, { id, name, files }) {
 	state.slices.push({ id, name, status: "pending", ownerAgent: null, previousStatus: null, files: [...files], reason: null });
 }
 
-export function overlappingActive(state, files) {
+export function overlappingActive(state, files, excludeId) {
 	const want = new Set(files.map(normalizePath));
 	return state.slices
-		.filter((s) => ACTIVE.includes(s.status) && s.files.some((f) => want.has(normalizePath(f))))
+		.filter((s) => s.id !== excludeId && ACTIVE.includes(s.status) && s.files.some((f) => want.has(normalizePath(f))))
 		.map((s) => s.id);
 }
 
@@ -94,9 +94,20 @@ export function blockSlice(state, id, reason) {
 export function unblockSlice(state, id) {
 	const s = find(state, id);
 	if (s.status !== "blocked") throw new Error(`slice "${id}" is ${s.status}`);
-	s.status = s.previousStatus ?? "pending";
+	const restored = s.previousStatus ?? "pending";
+	if (ACTIVE.includes(restored)) {
+		const clash = overlappingActive(state, s.files, id);
+		if (clash.length) throw new Error(`files overlap active slice(s): ${clash.join(", ")}`);
+	}
+	s.status = restored;
 	s.previousStatus = null;
 	s.reason = null;
+}
+
+export function setFields(state, { stage, nextCheckpoint, waitingOnUser }) {
+	if (stage != null) state.stage = stage;
+	if (nextCheckpoint != null) state.nextCheckpoint = nextCheckpoint;
+	if (waitingOnUser != null) state.waitingOnUser = waitingOnUser;
 }
 
 export function nextAction(state) {
