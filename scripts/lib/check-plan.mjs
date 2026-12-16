@@ -4,8 +4,8 @@ import fs from "node:fs";
 import path from "node:path";
 
 export const PROFILES = {
-	quick: ["format", "lint", "lune", "script-tests"],
-	full: ["format", "lint", "lune", "script-tests", "install", "types", "typecheck", "build"],
+	quick: ["format", "lint", "lune", "script-tests", "skill-index"],
+	full: ["format", "lint", "lune", "script-tests", "skill-index", "install", "types", "typecheck", "build"],
 };
 
 const cmd = (command, ...args) => ({ cmd: command, args });
@@ -20,6 +20,12 @@ export function buildSteps({ profile, root, testFiles }) {
 			label: "node script tests",
 			kind: "spawn",
 			commands: [cmd("node", "--test", ...testFiles)],
+			needs: [],
+		},
+		"skill-index": {
+			label: "skill index",
+			kind: "spawn",
+			commands: [cmd("node", "scripts/skill-index.mjs", "--check")],
 			needs: [],
 		},
 		install: { label: "wally install", kind: "spawn", commands: [cmd("wally", "install")], needs: [], cache: "install" },
