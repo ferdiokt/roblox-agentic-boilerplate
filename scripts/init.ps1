@@ -144,19 +144,8 @@ if (-not (git config user.email)) { Warn 'git identity not set: git config --glo
 
 if (-not $SkipChecks) {
 	Step 'Checks'
-	Run stylua @('--check', 'src', 'tests')
-	Ok 'stylua --check src tests'
-	Run selene @('src')
-	Ok 'selene src'
-	Run lune @('run', 'test')
-	Ok 'lune run test'
-	Run rojo @('sourcemap', 'default.project.json', '-o', 'sourcemap.json')
-	Run luau-lsp @('analyze', '--platform', 'roblox', '--defs', 'globalTypes.d.luau', '--sourcemap', 'sourcemap.json', '--ignore', '**/ServerPackages/**', 'src')
-	Ok 'luau-lsp analyze'
-	$out = Join-Path ([IO.Path]::GetTempPath()) "$ProjectId-init-check.rbxl"
-	Run rojo @('build', '-o', $out)
-	Remove-Item $out -ErrorAction SilentlyContinue
-	Ok 'rojo build'
+	Run node @('scripts/check.mjs')
+	Ok 'node scripts/check.mjs'
 }
 
 Step 'Done. Next:'

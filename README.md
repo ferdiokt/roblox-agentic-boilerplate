@@ -196,7 +196,7 @@ studio-profile.md    your studio's rules, plus how tests swap the DataStore and 
 - **Only proven review findings block:** the code reviewer must attach a repro to every Critical or High finding (the exact remote call and the server value that shows the damage, or a failing test). QA runs it; findings that don't reproduce are logged, not fixed.
 - **Numbers come with their method:** performance and other measured claims follow `measured-tuning`: a fixed recipe, repeats, what limits the number, one change per step, and what wasn't checked on a real phone.
 
-**Checks:** `wally install`, then `stylua --check src tests`, `selene src`, `lune run test`, a strict `luau-lsp analyze` and `rojo build`. The exact commands are in `AGENTS.md`; CI runs them all on every push.
+**Checks:** `node scripts/check.mjs --quick` runs format, lint, Lune tests and Node tests; `node scripts/check.mjs` adds stale installs, types, the strict type check and `rojo build`. CI runs the full one on every push.
 
 ## Customizing
 
