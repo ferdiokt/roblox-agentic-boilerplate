@@ -84,7 +84,7 @@ function markdownAgent(agent, front, body = withSkills(agent)) {
 function withSkills(agent) {
 	if (!agent.skills.length) return agent.body;
 	const names = agent.skills.map(s => `\`${s}\``).join(", ");
-	return `${agent.body}\n\n## Skills\n\nLoad the skills that match your task and read each \`SKILL.md\` whole: ${names}. A name ending in \`*\` means every skill whose name starts with it.`;
+	return `${agent.body}\n\n## Skills\n\nLoad matching skills via \`.agents/skills/INDEX.md\`. Read whole SKILL.md when under 15 KB or most sections apply. Otherwise read the relevant sections first. Your skills: ${names}. A name ending in \`*\` means every skill whose name starts with it.`;
 }
 // Native Windows can't spawn npx (a .cmd shim) without a shell, except in omp. `forwardEnv` only matters to Codex,
 // which hides the parent environment from MCP servers; every other tool passes it through.

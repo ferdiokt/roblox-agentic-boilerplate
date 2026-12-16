@@ -160,6 +160,8 @@ The roblox-brain `roblox-studio-mcp` skill is left out because it covers Roblox'
 - `node scripts/sync-skills.mjs --update` moves every pack to its latest commit; review the diff before committing.
 - `node scripts/sync-skills.mjs --outdated` lists packs with newer commits. A monthly workflow runs it and opens an issue when one is behind.
 
+`.agents/skills/INDEX.md` lists every skill with its size and sections; `node scripts/skill-index.mjs` regenerates it and the quick check fails when it is stale.
+
 The sync only touches folders it installed. Your own skills in `.agents/skills/` are left alone. Some vendored skills name skills or Studio tools this project doesn't have; the alias table in `AGENTS.md` and the translation table at the end of `roblox-studio-mcp` map them.
 
 ## Project layout

@@ -8,6 +8,7 @@ import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
+import { renderIndex } from "./lib/skill-index.mjs";
 
 const root = resolve(import.meta.dirname, "..");
 const manifestPath = join(root, "skills.manifest.json");
@@ -86,6 +87,7 @@ try {
 	}
 	writeFileSync(ownedPath, `${JSON.stringify(Object.fromEntries(Object.entries(owned).sort()), null, "\t")}\n`);
 	if (update) writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
+	writeFileSync(join(target, "INDEX.md"), renderIndex(target));
 	const authored = readdirSync(target).filter(n => statSync(join(target, n)).isDirectory() && !owned[n]);
 	console.log(`${Object.keys(owned).length} vendored skills; authored here: ${authored.join(", ") || "none"}`);
 } finally {
