@@ -114,6 +114,12 @@ Follow `roblox-game-creation` stage by stage; it names each stage's skill and ou
 3. `qa-tester` quick check (Phases 0-2; 0-4 for gameplay; add Phase 6 for new remotes), driving the mechanics from `design/<game>/features/` (`verify-game`).
 4. Mark the slice done when both pass and its feature file is current, log it in `DECISIONS.md`, start the next one.
 
+**Context pack and resume rules (per slice):**
+- Before each dispatch run `node scripts/context.mjs <game> <slice>`. It writes `.context/<game>/<slice>.md` (gitignored) and prints the path; on error it exits 1 (fix `TECH-PLAN.md`'s `### Slice <n>: <Title>` and its `Files:` list first).
+- Pass that printed path to the builder, the reviewer and QA instead of pasting the plan.
+- Fix rounds go to the **same builder**: resume it via `agent://<id>` (write to it) rather than starting a fresh one.
+- Record each agent id (builder, reviewer, QA) per slice in the ledger (`STATUS.md` Current line) so a later round or session can resume it.
+
 **Phase 10 (blind first-time player):** `qa-tester` prepares the brief and stops with `READY_FOR_BLIND_TEST`. Then you spawn `blind-playtester` three times, **one after another**, each a fresh agent given only the brief (`testing-first-time-player` "The exact prompt"); never resume one, never use another agent type. Send the three reports to the same `qa-tester` (message or resume it; if your tool can't, start a fresh `qa-tester` with the brief, the report folder and the three reports) to finish the report. Run it before H2 and before H3.
 
 The blind tester's tool limit is enforced by omp (hook), Claude Code (`tools:`) and OpenCode (permissions). Codex, Cursor and Antigravity can't restrict one agent's Studio tools, so there the limit is the prompt alone: mark those results **soft-blind** in `TEST-REPORT.md` and prefer an enforcing tool for the H3 run.

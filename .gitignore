@@ -27,3 +27,4 @@ globalTypes.d.luau
 /.opencode/
 /opencode.json
 .cache/
+/.context/
