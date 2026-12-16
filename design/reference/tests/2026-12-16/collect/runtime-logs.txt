@@ -1,0 +1,61 @@
+```json
+{
+  "instanceId": "instance:sek-1k6",
+  "entries": [
+    {
+      "message": "ContentId: rbxassetid://203785492 failed due to: Asset type does not match requested type",
+      "ts": 1797433602.003,
+      "level": "WARN",
+      "data": []
+    },
+    {
+      "message": "ContentId: rbxassetid://203785492 failed due to: Asset type does not match requested type",
+      "ts": 1797433602.003,
+      "level": "WARN",
+      "data": []
+    },
+    {
+      "message": "[profilestore]: Roblox API services unavailable - data will not be saved",
+      "ts": 1797433613.935,
+      "level": "OUT"
+    },
+    {
+      "message": "[DataService] DataStore in use: PlayerData_v1_test1797433609",
+      "ts": 1797433613.935,
+      "level": "OUT"
+    },
+    {
+      "message": "ContentId: rbxassetid://203785492 failed due to: Asset type does not match requested type",
+      "ts": 1797433616.839,
+      "level": "WARN",
+      "data": []
+    },
+    {
+      "message": "ContentId: rbxassetid://203785492 failed due to: Asset type does not match requested type",
+      "ts": 1797433616.839,
+      "level": "WARN",
+      "data": []
+    },
+    {
+      "message": "ContentId: rbxassetid://203785492 failed due to: Asset type does not match requested type",
+      "ts": 1797433616.839,
+      "level": "WARN",
+      "data": []
+    },
+    {
+      "message": "Workspace.__MCPEvalPayload:85: Expected identifier when parsing expression, got 'local'",
+      "ts": 1797433624.128,
+      "level": "ERR",
+      "data": []
+    },
+    {
+      "message": "Workspace.__MCPEvalPayload:85: Expected identifier when parsing expression, got 'return'",
+      "ts": 1797433647.62,
+      "level": "ERR",
+      "data": []
+    }
+  ],
+  "totalDropped": 0,
+  "nextCursor": "eyJ2ZXJzaW9uIjoxLCJpbnN0YW5jZUlkIjoiaW5zdGFuY2U6c2VrLTFrNiIsInBlZXJzIjp7InBlZXI6MG4zLXFmZiI6NSwicGVlcjpqaG8tNmFwIjoxLCJwZWVyOng2Zy1rZXAiOjN9fQ"
+}
+```

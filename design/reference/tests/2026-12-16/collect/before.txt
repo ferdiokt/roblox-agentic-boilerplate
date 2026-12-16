@@ -1,0 +1,8 @@
+```json
+{
+  "ok": true,
+  "bridge": "ok",
+  "result": "{\"attr\":0,\"coins\":0,\"ver\":2,\"n\":12}",
+  "output": []
+}
+```
