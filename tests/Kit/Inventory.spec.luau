@@ -21,6 +21,26 @@ return function(t: any)
 			t.expect(Inventory.add(items, "gem", 11, 10)).toBe(false)
 			t.expect(items.gem).toBe(nil)
 		end)
+		t.it("refuses exact-integer overflow without change", function()
+			local items: { [string]: number } = { big = 2 ^ 53 - 1 }
+			t.expect(Inventory.add(items, "big", 1)).toBe(false)
+			t.expect(items.big).toBe(2 ^ 53 - 1)
+			local fresh: { [string]: number } = { a = 1 }
+			t.expect(Inventory.add(fresh, "a", 2 ^ 53 - 1)).toBe(false)
+			t.expect(Inventory.add(fresh, "a", 1, 1e300)).toBe(true)
+			t.expect(fresh.a).toBe(2)
+			t.expect(Inventory.add(fresh, "a", 2 ^ 53 - 2, 1e300)).toBe(false)
+			t.expect(fresh.a).toBe(2)
+		end)
+		t.it("rejects invalid maxStack without change", function()
+			local items: { [string]: number } = { a = 1 }
+			for _, cap in { 0, -1, 1.5, 0 / 0, math.huge } do
+				t.expect(Inventory.add(items, "a", 1, cap)).toBe(false)
+				t.expect(Inventory.add(items, "new", 1, cap)).toBe(false)
+			end
+			t.expect(items.a).toBe(1)
+			t.expect(items.new).toBe(nil)
+		end)
 		t.it("removes and deletes the key at 0", function()
 			local items: { [string]: number } = { sword = 3 }
 			t.expect(Inventory.remove(items, "sword", 1)).toBe(true)

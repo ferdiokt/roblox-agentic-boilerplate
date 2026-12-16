@@ -23,6 +23,9 @@ return function(t: any)
 			for _, balance in { -1, 1.5, 0 / 0, math.huge } do
 				t.expect(Ledger.grant(balance, 1)).toBe(nil)
 			end
+			-- a balance above MAX_BALANCE is invalid input, not just an overflow
+			t.expect(Ledger.grant(Ledger.MAX_BALANCE + 2, 1)).toBe(nil)
+			t.expect(Ledger.spend(Ledger.MAX_BALANCE + 2, 1)).toBe(nil)
 		end)
 	end)
 	t.describe("Ledger.spend", function()

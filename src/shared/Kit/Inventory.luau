@@ -1,7 +1,7 @@
 --!strict
 -- Pure item-count helpers over a plain { [id]: count } table. Mutations are all-or-nothing.
 
-local MAX_COUNT = 2 ^ 53
+local MAX_COUNT = 2 ^ 53 - 1 -- largest count where integer + integer stays exact
 
 local function isCount(value: any): boolean
 	return type(value) == "number" and value == value and value ~= math.huge and value > 0 and value % 1 == 0
@@ -22,11 +22,12 @@ local function add(items: { [string]: number }, id: string, amount: number, maxS
 	if maxStack ~= nil and not isCount(maxStack) then
 		return false
 	end
-	local total = (items[id] or 0) + amount
-	if total > (maxStack or MAX_COUNT) then
+	local have = items[id] or 0
+	-- compare without adding: a rounded sum could slip past the cap
+	if amount > math.min(maxStack or MAX_COUNT, MAX_COUNT) - have then
 		return false
 	end
-	items[id] = total
+	items[id] = have + amount
 	return true
 end
 
