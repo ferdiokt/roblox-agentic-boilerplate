@@ -5,7 +5,15 @@ import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { buildContextPack, extractFiles, extractProves, parseSliceSection } from "../lib/context-pack.mjs";
+import {
+	buildContextPack,
+	extractFiles,
+	extractProves,
+	extractSkills,
+	inferSliceSkills,
+	parseSliceSection,
+	resolveSliceSkills,
+} from "../lib/context-pack.mjs";
 
 const cli = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "context.mjs");
 
@@ -101,4 +109,115 @@ test("CLI failure exits 1 with no file; success writes it", () => {
 	const rel = path.join(".context", "demo", "2.md");
 	assert.equal(ok.stdout.trim(), rel);
 	assert.match(fs.readFileSync(path.join(root, rel), "utf8"), /Shop/);
+});
+
+test("explicit Skills: block overrides inference and preserves architect skills", () => {
+	const plan = `# Tech plan
+
+### Slice 1: Combat Round
+Combat round loop.
+
+Files:
+- \`src/server/Services/RoundService.luau\`
+- \`src/shared/Remotes.luau\`
+
+Skills:
+- \`roblox-combat-tools\`
+- \`roblox-match-flow\`
+- \`roblox-networking\`
+- \`roblox-security\`
+- \`verify-game\`
+`;
+	const root = fixture(plan);
+	const pack = buildContextPack({ root, game: "demo", slice: "1" });
+	assert.deepEqual(extractSkills(parseSliceSection(plan, "1").body), [
+		"roblox-combat-tools",
+		"roblox-match-flow",
+		"roblox-networking",
+		"roblox-security",
+		"verify-game",
+	]);
+	assert.match(pack, /## Skills\n\n- `roblox-combat-tools`\n- `roblox-match-flow`\n- `roblox-networking`\n- `roblox-security`\n- `verify-game`/);
+});
+
+test("inferSliceSkills detects domain skills and caps at 4", () => {
+	const skills = inferSliceSkills({
+		files: ["src/shared/Remotes.luau", "src/server/Services/DataService.luau", "src/client/Controllers/HudController.luau"],
+		body: "Remote save combat round npc camera input vfx analytics monetize",
+		proves: ["design/demo/features/all.md"],
+	});
+	assert.equal(skills.length, 4);
+	assert.deepEqual(skills, ["roblox-networking", "roblox-security", "roblox-data", "roblox-ui"]);
+
+	const bare = inferSliceSkills({
+		files: ["src/server/Services/PingService.luau"],
+		body: "Ping loop.",
+		proves: ["design/demo/features/ping.md"],
+	});
+	assert.deepEqual(bare, ["verify-game", "roblox-luau"]);
+});
+
+test("--agent filters inferred skills using team/agents frontmatter including wildcards and errors on unknown agent", () => {
+	const plan = `# Tech plan
+
+### Slice 1: Hud Save Remote
+Save HUD remote action.
+
+Files:
+- \`src/shared/Remotes.luau\`
+- \`src/server/Services/DataService.luau\`
+- \`src/client/Controllers/HudController.luau\`
+`;
+	const root = fixture(plan);
+	const agentsDir = path.join(root, "team", "agents");
+	fs.mkdirSync(agentsDir, { recursive: true });
+	fs.writeFileSync(
+		path.join(agentsDir, "ui-engineer.md"),
+		`---\nname: ui-engineer\ndescription: "UI"\nseat: ui\naccess: full\nstudio: true\nskills: ["roblox-ui*", "de-ai-ui"]\n---\n\nBuild UI.\n`,
+	);
+
+	const pack = buildContextPack({ root, game: "demo", slice: "1", agent: "ui-engineer" });
+	assert.match(pack, /## Skills\n\n- `roblox-ui`\n\n## Slice contract/);
+	assert.doesNotMatch(pack, /roblox-networking|roblox-data/);
+
+	assert.throws(
+		() => buildContextPack({ root, game: "demo", slice: "1", agent: "nonexistent" }),
+		/unknown agent "nonexistent"/,
+	);
+	const cliBad = spawnSync(process.execPath, [cli, "demo", "1", "--root", root, "--agent"], { encoding: "utf8" });
+	assert.equal(cliBad.status, 1);
+	assert.match(cliBad.stderr, /missing value for --agent/);
+	const cliOk = spawnSync(process.execPath, [cli, "demo", "1", "--root", root, "--agent", "ui-engineer"], { encoding: "utf8" });
+	assert.equal(cliOk.status, 0, cliOk.stderr);
+});
+
+test("resolveSliceSkills includes KB size, read mode, and missing marker when .agents/skills exists", () => {
+	const root = fixture(`# Tech plan
+
+### Slice 1: Shop Hud
+HUD shop.
+
+Files:
+- \`src/client/Controllers/ShopController.luau\`
+
+Skills:
+- \`small-skill\`
+- \`big-skill\`
+- \`absent-skill\`
+`);
+	const mkSkill = (name, size) => {
+		const dir = path.join(root, ".agents", "skills", name);
+		fs.mkdirSync(dir, { recursive: true });
+		fs.writeFileSync(path.join(dir, "SKILL.md"), "a".repeat(size));
+	};
+	mkSkill("small-skill", 1024);
+	mkSkill("big-skill", 20480);
+
+	const pack = buildContextPack({ root, game: "demo", slice: "1" });
+	assert.match(pack, /- `small-skill` \(`\.agents\/skills\/small-skill\/SKILL\.md`, 1\.0 KB, read whole\)/);
+	assert.match(pack, /- `big-skill` \(`\.agents\/skills\/big-skill\/SKILL\.md`, 20\.0 KB, read relevant sections\)/);
+	assert.match(pack, /- `absent-skill` \(missing\)/);
+
+	const resolved = resolveSliceSkills({ root, explicitSkills: ["small-skill", "small-skill"] });
+	assert.equal(resolved.length, 1);
 });

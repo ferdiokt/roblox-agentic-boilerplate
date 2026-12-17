@@ -15,6 +15,7 @@
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File scripts\init.ps1
   powershell -ExecutionPolicy Bypass -File scripts\init.ps1 -ProjectId tower-heist -DataStoreName TowerHeist_v1 -Harness claude,codex
+  powershell -ExecutionPolicy Bypass -File scripts\init.ps1 -ProjectId tower-heist -CleanTemplate
 #>
 [CmdletBinding()]
 param(
@@ -26,7 +27,9 @@ param(
 	[string[]]$Harness,
 	[switch]$SkipTools,
 	[switch]$SkipPlugins,
-	[switch]$SkipChecks
+	[switch]$SkipChecks,
+	# Remove boilerplate-only tests, docs, reference fixtures and skill-sync workflow for a clean game repo.
+	[switch]$CleanTemplate
 )
 
 $ErrorActionPreference = 'Stop'
@@ -141,6 +144,12 @@ if (Test-Path (Join-Path $Root '.git')) {
 	Ok 'git init (branch main); nothing committed'
 }
 if (-not (git config user.email)) { Warn 'git identity not set: git config --global user.name "You"; git config --global user.email "you@example.com"' }
+
+if ($CleanTemplate) {
+	Step 'Clean template-only files'
+	Run node @('scripts/clean-template.mjs')
+	Ok 'template-only files removed'
+}
 
 if (-not $SkipChecks) {
 	Step 'Checks'

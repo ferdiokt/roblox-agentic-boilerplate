@@ -64,13 +64,27 @@ function actionsOf(release) {
 	return lines.map((l) => l.trim()).filter((l) => /^\d+\.\s/.test(l));
 }
 
-export function collectPreflight({ root, game }) {
+const VALID_GATE_VERDICTS = new Set(["READY TO PUBLISH", "MILESTONE PASSED", "NOT READY", "MILESTONE FAILED"]);
+
+export function collectPreflight({ root, game, strict = false }) {
 	const blockers = [];
 	try {
 		const state = loadState(root, game);
 		for (const s of state.slices) if (s.status !== "done") blockers.push(`slice ${s.id} is ${s.status}`);
 	} catch (e) {
 		blockers.push(e.message);
+	}
+
+	const projectFile = path.join(root, "default.project.json");
+	if (fs.existsSync(projectFile)) {
+		try {
+			const proj = JSON.parse(fs.readFileSync(projectFile, "utf8"));
+			if (proj?.name === "roblox-game" || proj?.tree?.Workspace?.$attributes?.ProjectId === "roblox-game") {
+				blockers.push('default.project.json still uses placeholder ProjectId "roblox-game"');
+			}
+		} catch {
+			blockers.push("invalid default.project.json");
+		}
 	}
 
 	// testing-run writes design/<game>/tests/<YYYY-MM-DD>/TEST-REPORT.md; the latest date folder is the report.
@@ -85,7 +99,39 @@ export function collectPreflight({ root, game }) {
 	const latest = dates.at(-1);
 	const report = latest ? readIf(path.join(testsDir, latest, "TEST-REPORT.md")) : null;
 	if (report === null) blockers.push(`missing TEST-REPORT.md in tests/${latest ?? "<date>"}`);
-	else {
+
+	const gatePath = latest ? path.join(testsDir, latest, "gate.json") : null;
+	let qaSource = "missing";
+	if (gatePath && fs.existsSync(gatePath)) {
+		qaSource = "gate.json";
+		try {
+			const g = JSON.parse(fs.readFileSync(gatePath, "utf8"));
+			if (!g || typeof g !== "object" || Array.isArray(g)) {
+				throw new Error("expected JSON object");
+			}
+			const verdict = typeof g.verdict === "string" ? g.verdict.trim().toUpperCase() : "";
+			if (!VALID_GATE_VERDICTS.has(verdict)) {
+				throw new Error("invalid verdict");
+			}
+			if (!Number.isInteger(g.openCritical) || g.openCritical < 0) {
+				throw new Error("openCritical must be a non-negative integer");
+			}
+			if (typeof g.savingTested !== "boolean" || typeof g.exploitsTested !== "boolean") {
+				throw new Error("savingTested and exploitsTested must be booleans");
+			}
+			if (g.openCritical > 0) blockers.push(`${g.openCritical} open Critical finding(s) in tests/${latest}/gate.json`);
+			if (verdict === "NOT READY" || verdict === "MILESTONE FAILED") {
+				blockers.push(`${verdict} verdict in tests/${latest}/gate.json`);
+			}
+			if (!g.savingTested || !g.exploitsTested) blockers.push(`saving/exploit not tested in tests/${latest}/gate.json`);
+		} catch (e) {
+			blockers.push(`invalid gate.json in tests/${latest}: ${e.message}`);
+		}
+	} else if (strict) {
+		qaSource = "missing";
+		blockers.push(`missing gate.json in tests/${latest ?? "<date>"}`);
+	} else if (report !== null) {
+		qaSource = "TEST-REPORT.md";
 		const lines = report.split(/\r?\n/);
 		if (hasOpenCritical(lines)) blockers.push("Critical finding in TEST-REPORT.md");
 		const verdict = lines.map((l) => FAILED_VERDICT.exec(l)).find(Boolean);
@@ -94,9 +140,41 @@ export function collectPreflight({ root, game }) {
 	}
 
 	const release = readIf(path.join(root, "design", game, "RELEASE.md"));
-	let actions = [];
 	if (release === null) blockers.push("missing RELEASE.md");
-	else {
+
+	const actionsPath = path.join(root, "design", game, "release-actions.json");
+	let releaseSource = "missing";
+	let actions = [];
+	if (fs.existsSync(actionsPath)) {
+		releaseSource = "release-actions.json";
+		try {
+			const parsed = JSON.parse(fs.readFileSync(actionsPath, "utf8"));
+			if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.actions)) {
+				throw new Error("actions must be an array");
+			}
+			const seen = new Set();
+			for (const item of parsed.actions) {
+				if (!item || typeof item !== "object" || !Number.isInteger(item.number) || item.number < 1) {
+					throw new Error("each action needs a positive integer number");
+				}
+				if (typeof item.summary !== "string" || item.summary.trim() === "") {
+					throw new Error("each action needs a non-empty summary");
+				}
+				if (seen.has(item.number)) {
+					blockers.push(`duplicate action number ${item.number} in release-actions.json`);
+					break;
+				}
+				seen.add(item.number);
+				actions.push(`${item.number}. ${item.summary.trim()}`);
+			}
+		} catch (e) {
+			blockers.push(`invalid release-actions.json: ${e.message}`);
+		}
+	} else if (strict) {
+		releaseSource = "missing";
+		blockers.push("missing release-actions.json");
+	} else if (release !== null) {
+		releaseSource = "RELEASE.md";
 		actions = actionsOf(release);
 		// The user approves actions by number, so a repeated number would make an approval ambiguous.
 		const seen = new Set();
@@ -110,5 +188,5 @@ export function collectPreflight({ root, game }) {
 		}
 	}
 
-	return { ok: blockers.length === 0, blockers, actions };
+	return { ok: blockers.length === 0, blockers, actions, sources: { qa: qaSource, release: releaseSource } };
 }

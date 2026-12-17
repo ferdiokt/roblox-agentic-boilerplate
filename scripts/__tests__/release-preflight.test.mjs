@@ -150,3 +150,119 @@ test("filesystem unchanged", () => {
 		assert.equal(snapshot(root), before);
 	}
 });
+
+test("gate.json overrides markdown regexes and validates structured fields", () => {
+	const root = fixture({ report: "# Report\n**Critical** prose discussion only.\nVerdict: NOT READY\n" });
+	const gateFile = path.join(root, "design", "g", "tests", "2026-12-01", "gate.json");
+	fs.writeFileSync(
+		gateFile,
+		JSON.stringify({ verdict: "READY TO PUBLISH", openCritical: 0, savingTested: true, exploitsTested: true }),
+	);
+	const ok = collectPreflight({ root, game: "g" });
+	assert.equal(ok.ok, true);
+	assert.equal(ok.sources.qa, "gate.json");
+
+	fs.writeFileSync(
+		gateFile,
+		JSON.stringify({ verdict: "MILESTONE PASSED", openCritical: 2, savingTested: true, exploitsTested: true }),
+	);
+	assert.deepEqual(collectPreflight({ root, game: "g" }).blockers, ["2 open Critical finding(s) in tests/2026-12-01/gate.json"]);
+
+	for (const verdict of ["NOT READY", "MILESTONE FAILED"]) {
+		fs.writeFileSync(gateFile, JSON.stringify({ verdict, openCritical: 0, savingTested: true, exploitsTested: true }));
+		assert.deepEqual(collectPreflight({ root, game: "g" }).blockers, [`${verdict} verdict in tests/2026-12-01/gate.json`]);
+	}
+
+	fs.writeFileSync(
+		gateFile,
+		JSON.stringify({ verdict: "READY TO PUBLISH", openCritical: 0, savingTested: false, exploitsTested: true }),
+	);
+	assert.deepEqual(collectPreflight({ root, game: "g" }).blockers, ["saving/exploit not tested in tests/2026-12-01/gate.json"]);
+
+	fs.writeFileSync(
+		gateFile,
+		JSON.stringify({ verdict: "READY TO PUBLISH", openCritical: 0, savingTested: true, exploitsTested: false }),
+	);
+	assert.deepEqual(collectPreflight({ root, game: "g" }).blockers, ["saving/exploit not tested in tests/2026-12-01/gate.json"]);
+
+	fs.writeFileSync(gateFile, "{not json");
+	assert.match(collectPreflight({ root, game: "g" }).blockers[0], /^invalid gate\.json in tests\/2026-12-01:/);
+});
+
+test("release-actions.json supplies actions and rejects duplicates or invalid schema", () => {
+	const root = fixture({ release: "# Release\nIgnored numbered prose.\n1. Ignore\n1. Duplicate\n" });
+	const actionsFile = path.join(root, "design", "g", "release-actions.json");
+	fs.writeFileSync(
+		actionsFile,
+		JSON.stringify({
+			actions: [
+				{ number: 1, summary: "Publish privately" },
+				{ number: 2, summary: "Create VIP pass" },
+			],
+		}),
+	);
+	const ok = collectPreflight({ root, game: "g" });
+	assert.equal(ok.ok, true);
+	assert.equal(ok.sources.release, "release-actions.json");
+	assert.deepEqual(ok.actions, ["1. Publish privately", "2. Create VIP pass"]);
+
+	fs.writeFileSync(
+		actionsFile,
+		JSON.stringify({
+			actions: [
+				{ number: 1, summary: "Publish privately" },
+				{ number: 1, summary: "Go public" },
+			],
+		}),
+	);
+	assert.deepEqual(collectPreflight({ root, game: "g" }).blockers, ["duplicate action number 1 in release-actions.json"]);
+
+	fs.writeFileSync(actionsFile, JSON.stringify({ actions: [{ number: 1, summary: "  " }] }));
+	assert.match(collectPreflight({ root, game: "g" }).blockers[0], /^invalid release-actions\.json:/);
+
+	fs.writeFileSync(actionsFile, "bad");
+	assert.match(collectPreflight({ root, game: "g" }).blockers[0], /^invalid release-actions\.json:/);
+});
+
+test("--strict requires gate.json and release-actions.json", () => {
+	const root = fixture();
+	const missing = collectPreflight({ root, game: "g", strict: true });
+	assert.equal(missing.ok, false);
+	assert.deepEqual(missing.blockers, ["missing gate.json in tests/2026-12-01", "missing release-actions.json"]);
+	assert.deepEqual(missing.sources, { qa: "missing", release: "missing" });
+
+	const cliMissing = cli(root, "--strict", "--json");
+	assert.equal(cliMissing.status, 1);
+	assert.equal(JSON.parse(cliMissing.stdout).ok, false);
+
+	fs.writeFileSync(
+		path.join(root, "design", "g", "tests", "2026-12-01", "gate.json"),
+		JSON.stringify({ verdict: "READY TO PUBLISH", openCritical: 0, savingTested: true, exploitsTested: true }),
+	);
+	fs.writeFileSync(
+		path.join(root, "design", "g", "release-actions.json"),
+		JSON.stringify({ actions: [{ number: 1, summary: "Publish privately" }] }),
+	);
+	const cliOk = cli(root, "--strict", "--json");
+	assert.equal(cliOk.status, 0, cliOk.stderr);
+	const parsed = JSON.parse(cliOk.stdout);
+	assert.equal(parsed.ok, true);
+	assert.deepEqual(parsed.sources, { qa: "gate.json", release: "release-actions.json" });
+});
+
+test("default.project.json placeholder ProjectId blocks preflight while a real id passes", () => {
+	const root = fixture();
+	fs.writeFileSync(
+		path.join(root, "default.project.json"),
+		JSON.stringify({ name: "roblox-game", tree: { Workspace: { $attributes: { ProjectId: "roblox-game" } } } }),
+	);
+	assert.deepEqual(collectPreflight({ root, game: "g" }).blockers, [
+		'default.project.json still uses placeholder ProjectId "roblox-game"',
+	]);
+
+	fs.writeFileSync(
+		path.join(root, "default.project.json"),
+		JSON.stringify({ name: "tower-heist", tree: { Workspace: { $attributes: { ProjectId: "tower-heist" } } } }),
+	);
+	assert.equal(collectPreflight({ root, game: "g" }).ok, true);
+});

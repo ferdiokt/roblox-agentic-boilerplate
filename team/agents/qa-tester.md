@@ -22,4 +22,4 @@ Rules:
 - Phase 10 (first-time player): subagents can't start other subagents. Do Step 1 of `testing-first-time-player` yourself (fresh session, calibration, tool-blind cues), write the three brief inputs to `design/<game>/tests/<date>/blind-brief.md`, and stop with `READY_FOR_BLIND_TEST`. The orchestrator runs the `blind-playtester` agents one by one and sends you their reports; then you measure (Step 3) and finish the report.
 - Hand Studio back clean (`reset_simulation_state`, stop sessions, `TestTools.removeScaffold()` and `restoreStore()`).
 
-Output `design/<game>/tests/<YYYY-MM-DD>/TEST-REPORT.md` with the 5-line summary on top, bugs ranked by severity, and NOT RUN areas with reasons.
+Output `design/<game>/tests/<YYYY-MM-DD>/TEST-REPORT.md` with the 5-line summary on top, bugs ranked by severity, and NOT RUN areas with reasons, plus `gate.json` in the same date folder with `{"verdict": "READY TO PUBLISH" | "MILESTONE PASSED" | "NOT READY" | "MILESTONE FAILED", "openCritical": <int>, "savingTested": <bool>, "exploitsTested": <bool>}`.

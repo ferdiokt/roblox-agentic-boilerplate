@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 export const PROFILES = {
-	quick: ["format", "lint", "lune", "script-tests", "skill-index"],
+	quick: ["format", "lint", "lune"],
 	full: ["format", "lint", "lune", "script-tests", "skill-index", "install", "types", "typecheck", "build"],
 };
 
@@ -21,6 +21,7 @@ export function buildSteps({ profile, root, testFiles }) {
 			kind: "spawn",
 			commands: [cmd("node", "--test", ...testFiles)],
 			needs: [],
+			skipReason: testFiles.length === 0 ? "no script tests" : null,
 		},
 		"skill-index": {
 			label: "skill index",

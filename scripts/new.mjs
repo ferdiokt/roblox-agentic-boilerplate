@@ -10,6 +10,7 @@ import {
 	createService,
 	createSlice,
 	createSpec,
+	createVertical,
 } from "./lib/generators.mjs";
 
 const USAGE = `usage: node scripts/new.mjs <kind> ... [--root <dir>]
@@ -18,7 +19,8 @@ const USAGE = `usage: node scripts/new.mjs <kind> ... [--root <dir>]
   remote <Name> <event|unreliable|func>   adds the definition to src/shared/Remotes.luau
   spec <src/path/Module.luau>         tests/<path>.spec.luau
   feature <game> <slug>               design/<game>/features/<slug>.md (or: feature <slug> --game <game>)
-  slice <game> <slug>                 next "### Slice N" in design/<game>/TECH-PLAN.md (or: slice <slug> --game <game>)`;
+  slice <game> <slug>                 next "### Slice N" in design/<game>/TECH-PLAN.md (or: slice <slug> --game <game>)
+  vertical <Name> [--game <game>]     shared logic + spec + remote + wired service & controller (optional feature/slice)`;
 
 function usage() {
 	console.error(USAGE);
@@ -43,16 +45,19 @@ const kinds = {
 	spec: [1, createSpec],
 	feature: [2, createFeature],
 	slice: [2, createSlice],
+	vertical: [1, createVertical],
 };
 const [kind, ...rest] = args;
 const entry = Object.hasOwn(kinds, kind ?? "") ? kinds[kind] : null;
 if (!entry) usage();
-// feature and slice also take `<slug> --game <game>`; no other kind takes --game.
+// feature and slice also take `<slug> --game <game>`; vertical takes optional `--game <game>`; no other kind takes --game.
 if (options["--game"] !== undefined) {
-	if (kind !== "feature" && kind !== "slice") usage();
-	rest.unshift(options["--game"]);
+	if (kind === "feature" || kind === "slice") rest.unshift(options["--game"]);
+	else if (kind === "vertical") rest.push(options["--game"]);
+	else usage();
 }
-if (rest.length !== entry[0]) usage();
+const expectedArgs = kind === "vertical" && options["--game"] !== undefined ? 2 : entry[0];
+if (rest.length !== expectedArgs) usage();
 try {
 	const { created, manual } = entry[1](root, ...rest);
 	for (const c of created) console.log(`created ${c}`);

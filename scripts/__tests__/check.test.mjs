@@ -24,7 +24,7 @@ const ids = (profile) => buildSteps({ profile, root: ".", testFiles: [] }).map((
 const step = (id) => buildSteps({ profile: "full", root: ".", testFiles: [] }).find((s) => s.id === id);
 
 test("quick profile ids", () => {
-	assert.deepEqual(ids("quick"), ["format", "lint", "lune", "script-tests", "skill-index"]);
+	assert.deepEqual(ids("quick"), ["format", "lint", "lune"]);
 });
 test("full profile ids", () => {
 	assert.deepEqual(ids("full"), ["format", "lint", "lune", "script-tests", "skill-index", "install", "types", "typecheck", "build"]);
@@ -35,6 +35,12 @@ test("typecheck needs install and types", () => {
 });
 test("build needs install", () => {
 	assert.ok(step("build").needs.includes("install"));
+});
+test("script-tests sets skipReason when no test files exist", () => {
+	const empty = buildSteps({ profile: "full", root: ".", testFiles: [] }).find((s) => s.id === "script-tests");
+	assert.equal(empty.skipReason, "no script tests");
+	const nonEmpty = buildSteps({ profile: "full", root: ".", testFiles: ["a.test.mjs"] }).find((s) => s.id === "script-tests");
+	assert.equal(nonEmpty.skipReason, null);
 });
 test("runSteps starts a step when its own needs finish and blocks dependents of a failure", async () => {
 	const events = [];

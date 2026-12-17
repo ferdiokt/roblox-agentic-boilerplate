@@ -1,8 +1,0 @@
-```json
-{
-  "ok": true,
-  "bridge": "ok",
-  "result": "{\"coins\":2,\"transp\":1,\"avail\":false}",
-  "output": []
-}
-```

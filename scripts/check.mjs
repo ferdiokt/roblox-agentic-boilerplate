@@ -48,6 +48,7 @@ function run({ cmd, args }) {
 
 async function execute(step) {
 	const result = { id: step.id, label: step.label, status: "PASS", out: "" };
+	if (step.skipReason) return { ...result, status: "SKIP", out: `${step.skipReason}\n` };
 	if (step.cache === "install" && !needsInstall(root)) return { ...result, status: "SKIP", out: "up to date\n" };
 	if (step.cache === "types" && !needsTypes(root)) return { ...result, status: "SKIP", out: "up to date\n" };
 	if (step.kind === "types") {

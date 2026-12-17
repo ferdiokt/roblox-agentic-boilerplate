@@ -44,6 +44,8 @@ type LoadedCallback = (player: Player, data: PlayerData) -> ()
 
 local KICK_LOAD_FAILED = "Your data could not be loaded, so you were removed to protect your progress. Please rejoin."
 local KICK_SESSION_ENDED = "Your data session ended (you may have joined another server). Please rejoin."
+local LOAD_MAX_ATTEMPTS = 3
+local LOAD_RETRY_BASE_DELAY = 1
 
 local DataService = {}
 
@@ -81,11 +83,23 @@ local function loadPlayer(player: Player)
 	local activeStore = store
 	assert(activeStore, "DataService.init has not run")
 
-	local profile = activeStore:StartSessionAsync(`Player_{player.UserId}`, {
-		Cancel = function()
-			return player.Parent ~= Players
-		end,
-	})
+	local profile: Profile? = nil
+	for attempt = 1, LOAD_MAX_ATTEMPTS do
+		profile = activeStore:StartSessionAsync(`Player_{player.UserId}`, {
+			Cancel = function()
+				return player.Parent ~= Players
+			end,
+		})
+		if profile or player.Parent ~= Players then
+			break
+		end
+		if attempt < LOAD_MAX_ATTEMPTS then
+			task.wait(LOAD_RETRY_BASE_DELAY * attempt)
+			if player.Parent ~= Players then
+				break
+			end
+		end
+	end
 
 	if player.Parent ~= Players then
 		if profile then

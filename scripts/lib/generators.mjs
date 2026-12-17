@@ -70,11 +70,12 @@ export function createController(root, name) {
 	]);
 }
 
-export function createRemote(root, name, kind) {
+function validateRemoteTarget(root, name, kind) {
 	checkName(name);
 	const cls = Object.hasOwn(REMOTE_KINDS, kind) ? REMOTE_KINDS[kind] : null;
 	if (!cls) throw new Error(`invalid kind "${kind}": use ${Object.keys(REMOTE_KINDS).join(", ")}`);
 	const abs = path.join(root, REMOTES_FILE);
+	if (!fs.existsSync(abs)) throw new Error(`${REMOTES_FILE} does not exist`);
 	const text = fs.readFileSync(abs, "utf8");
 	const eol = text.includes("\r\n") ? "\r\n" : "\n";
 	const lines = text.split(/\r?\n/);
@@ -83,6 +84,11 @@ export function createRemote(root, name, kind) {
 	if (lines.some((l) => new RegExp(`^\\s*${name}\\s*=`).test(l))) {
 		throw new Error(`remote "${name}" is already defined in ${REMOTES_FILE}`);
 	}
+	return { abs, cls, eol, lines, at };
+}
+
+export function createRemote(root, name, kind) {
+	const { abs, cls, eol, lines, at } = validateRemoteTarget(root, name, kind);
 	const indent = /^\s*/.exec(lines[at])[0];
 	lines.splice(at + 1, 0, `${indent}${name} = "${cls}",`);
 	fs.writeFileSync(abs, lines.join(eol));
@@ -115,17 +121,24 @@ function gameDir(root, game) {
 	return dir;
 }
 
-export function createFeature(root, game, slug) {
+function validateFeatureTarget(root, game, slug) {
 	gameDir(root, game);
 	checkSlug(slug, "feature slug");
 	const rel = `design/${game}/features/${slug}.md`;
 	if (fs.existsSync(path.join(root, rel))) throw new Error(`${rel} already exists; refusing to overwrite`);
-	const tpl = fs.readFileSync(path.join(root, FEATURE_TEMPLATE), "utf8");
+	const tplPath = path.join(root, FEATURE_TEMPLATE);
+	if (!fs.existsSync(tplPath)) throw new Error(`${FEATURE_TEMPLATE} does not exist`);
+	return { rel, tplPath };
+}
+
+export function createFeature(root, game, slug) {
+	const { rel, tplPath } = validateFeatureTarget(root, game, slug);
+	const tpl = fs.readFileSync(tplPath, "utf8");
 	writeNew(root, rel, tpl.replace("# <Feature name>", `# ${titleOf(slug)}`));
 	return { created: [rel], manual: ["Fill in the sub-features, how a player reaches it, and how to drive it."] };
 }
 
-export function createSlice(root, game, slug) {
+function validateSliceTarget(root, game, slug) {
 	gameDir(root, game);
 	checkSlug(slug, "slice slug");
 	const rel = `design/${game}/TECH-PLAN.md`;
@@ -137,19 +150,84 @@ export function createSlice(root, game, slug) {
 		max = Math.max(max, Number(m[1]));
 		if (slugOf(m[2]) === slug) throw new Error(`slice "${slug}" already exists in ${rel} (Slice ${m[1]})`);
 	}
+	return { rel, abs, text, max };
+}
+
+export function createSlice(root, game, slug, options = {}) {
+	const { rel, abs, text, max } = validateSliceTarget(root, game, slug);
 	const eol = text.includes("\r\n") ? "\r\n" : "\n";
 	const n = max + 1;
+	const description = options.description ?? "<What the player can do when this slice is done.>";
+	const filesLines = options.files?.length
+		? options.files.map((f) => `- \`${f}\``)
+		: ["- (list each file as a backticked path)"];
+	const provesLines = options.proves?.length
+		? options.proves.map((p) => `- \`${p}\``)
+		: ["- (list each design/<game>/features file as a backticked path)"];
+	const skillsLines = options.skills?.length
+		? options.skills.map((s) => `- \`${s}\``)
+		: ["- (optional: list 2-4 skill names as backticked slugs, or omit to auto-infer)"];
 	const block = [
 		`### Slice ${n}: ${titleOf(slug)}`,
-		"<What the player can do when this slice is done.>",
+		description,
 		"",
 		"Files:",
-		"- (list each file as a backticked path)",
+		...filesLines,
 		"",
 		"Proves:",
-		"- (list each design/<game>/features file as a backticked path)",
+		...provesLines,
+		"",
+		"Skills:",
+		...skillsLines,
 		"",
 	].join(eol);
 	fs.writeFileSync(abs, text.replace(/\s*$/, "") + eol + eol + block);
 	return { created: [], manual: [`Added Slice ${n} to ${rel}; fill in its description, Files and Proves.`] };
+}
+
+export function createVertical(root, name, game = null) {
+	checkName(name);
+	checkNoSuffix(name, "Service");
+	checkNoSuffix(name, "Controller");
+	const slug = name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
+	validateRemoteTarget(root, name, "event");
+
+	const targets = [
+		[`src/shared/${name}Logic.luau`, "vertical-logic.luau.tmpl"],
+		[`src/server/Services/${name}Service.luau`, "vertical-service.luau.tmpl"],
+		[`src/client/Controllers/${name}Controller.luau`, "vertical-controller.luau.tmpl"],
+		[`tests/${name}Logic.spec.luau`, "vertical-spec.luau.tmpl"],
+	];
+	for (const [rel] of targets) {
+		if (fs.existsSync(path.join(root, rel))) throw new Error(`${rel} already exists; refusing to overwrite`);
+	}
+	if (game !== null) {
+		validateFeatureTarget(root, game, slug);
+		validateSliceTarget(root, game, slug);
+	}
+
+	const created = [];
+	for (const [rel, tmpl] of targets) {
+		fromTemplate(root, rel, tmpl, { Name: name });
+		created.push(rel);
+	}
+	createRemote(root, name, "event");
+
+	const manual = [
+		`Wired ${name} remote, server handler, client controller, and Lune spec; fill in game logic and run "node scripts/check.mjs --quick".`,
+	];
+	if (game !== null) {
+		const feat = createFeature(root, game, slug);
+		created.push(...feat.created);
+		const files = [...targets.map(([rel]) => rel), REMOTES_FILE];
+		const sliceRes = createSlice(root, game, slug, {
+			description: `End-to-end ${titleOf(slug)} action, server validation, and client entrypoint.`,
+			files,
+			proves: feat.created,
+			skills: ["roblox-networking", "roblox-security", "roblox-data", "verify-game"],
+		});
+		manual.push(...sliceRes.manual);
+	}
+
+	return { created, manual };
 }

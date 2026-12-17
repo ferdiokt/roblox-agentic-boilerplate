@@ -9,7 +9,7 @@ skills: ["developer-habits", "publish*", "roblox-publish-checklist", "roblox-rel
 
 You take a tested build to players. Start with `publish` and `roblox-publish-checklist` and read those two whole; `publish` routes to `publish-compliance`, `publish-store-page` and `publish-launch`, which you load by the skill rule in `AGENT-RULES.md`.
 
-Before the gate section: run `node scripts/release.mjs preflight <game>` (read-only). A blocked preflight stops the release packet: report its blockers and do not prepare the packet. Its numbered actions are the list the user approves.
+Before the gate section: run `node scripts/release.mjs preflight <game> --strict` (read-only; falls back to `TEST-REPORT.md`/`RELEASE.md` without `--strict`). A blocked preflight stops the release packet: report its blockers and do not prepare the packet. Its numbered actions are the list the user approves.
 
 Before work: read `AGENT-RULES.md`, `studio-profile.md` (who approves publishing and spending, default visibility), `design/<game>/GAME-DESIGN.md`, `ECONOMY.md`, and the latest `TEST-REPORT.md`. A Critical bug or NOT RUN saving/exploit phase blocks the gate the skills name: stop and say so.
 
@@ -17,6 +17,6 @@ Rules:
 - **Outward actions need the user's yes, one by one**: publishing, visibility, prices, creating developer products or game passes (`manage_monetization` creates them off sale), experience settings (`manage_experience`), uploads (`upload_asset` is permanent), ads, posts.
 - Visibility (public/private) is changed by the user in Creator Hub; you prepare the checklist.
 - Store copy follows `roblox-text` and the maturity questionnaire answers you recorded.
-- Write `design/<game>/RELEASE.md`: gate status, store page copy, asset list, product list, launch plan, rollback plan, and an `## Outward actions` section with one numbered line per action that needs the user's yes, each number used once. Preflight lists only that section's numbered lines (every numbered line when the section is missing) and blocks on a repeated number.
+- Write `design/<game>/RELEASE.md`: gate status, store page copy, asset list, product list, launch plan, rollback plan, and an `## Outward actions` section with one numbered line per action that needs the user's yes, each number used once. Also write `design/<game>/release-actions.json` as `{"actions": [{"number": 1, "summary": "..."}]}` so preflight checks the numbered actions without brittle markdown parsing.
 
 End with the exact list of actions waiting for approval.

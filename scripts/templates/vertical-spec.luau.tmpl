@@ -1,0 +1,32 @@
+--!strict
+local {{Name}}Logic = require("../src/shared/{{Name}}Logic")
+
+return function(t: any)
+	t.describe("{{Name}}Logic", function()
+		t.it("accepts non-empty strings up to 64 characters", function()
+			local ok, err = {{Name}}Logic.validateArgs("hello")
+			t.expect(ok).toBe(true)
+			t.expect(err).toBe(nil)
+			t.expect(({{Name}}Logic.validateArgs(string.rep("a", 64)))).toBe(true)
+		end)
+
+		t.it("rejects empty or oversized strings", function()
+			local emptyOk, emptyErr = {{Name}}Logic.validateArgs("")
+			t.expect(emptyOk).toBe(false)
+			t.expect(type(emptyErr)).toBe("string")
+
+			local longOk, longErr = {{Name}}Logic.validateArgs(string.rep("a", 65))
+			t.expect(longOk).toBe(false)
+			t.expect(type(longErr)).toBe("string")
+		end)
+
+		t.it("rejects non-string payloads", function()
+			local cases: { any } = { 123, false, {} }
+			for _, bad in cases do
+				local ok, err = {{Name}}Logic.validateArgs(bad)
+				t.expect(ok).toBe(false)
+				t.expect(type(err)).toBe("string")
+			end
+		end)
+	end)
+end

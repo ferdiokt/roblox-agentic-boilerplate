@@ -12,6 +12,7 @@ import {
 	createService,
 	createSlice,
 	createSpec,
+	createVertical,
 } from "../lib/generators.mjs";
 
 const cli = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "new.mjs");
@@ -194,4 +195,81 @@ test("CLI feature and slice accept both <game> <slug> and <slug> --game <game>",
 	assert.equal(f.read("design/demo/TECH-PLAN.md"), before);
 	assert.ok(!f.exists("design/demo/features/x.md"));
 	assert.ok(!f.exists("src/server/Services/CoinService.luau"));
+});
+
+test("createVertical wires logic, service, controller, spec, and remote without game", () => {
+	const f = fixture();
+	const r = createVertical(f.root, "CollectCoin");
+	assert.deepEqual(r.created, [
+		"src/shared/CollectCoinLogic.luau",
+		"src/server/Services/CollectCoinService.luau",
+		"src/client/Controllers/CollectCoinController.luau",
+		"tests/CollectCoinLogic.spec.luau",
+	]);
+	for (const rel of r.created) {
+		assert.ok(f.exists(rel), rel);
+		assert.match(f.read(rel), /^--!strict/);
+		assert.doesNotMatch(f.read(rel), /\{\{/);
+	}
+	assert.match(f.read("src/shared/Remotes.luau"), /\tCollectCoin = "RemoteEvent",/);
+	assert.match(f.read("src/server/Services/CollectCoinService.luau"), /RemoteHandler\.new\(\)/);
+	assert.match(f.read("src/server/Services/CollectCoinService.luau"), /DataService\.get/);
+	assert.match(f.read("src/client/Controllers/CollectCoinController.luau"), /Remotes\.event\("CollectCoin"\)/);
+});
+
+test("createVertical with --game also creates feature file and populated slice", () => {
+	const f = fixture();
+	const r = createVertical(f.root, "CollectCoin", "demo");
+	assert.deepEqual(r.created, [
+		"src/shared/CollectCoinLogic.luau",
+		"src/server/Services/CollectCoinService.luau",
+		"src/client/Controllers/CollectCoinController.luau",
+		"tests/CollectCoinLogic.spec.luau",
+		"design/demo/features/collect-coin.md",
+	]);
+	assert.match(f.read("design/demo/features/collect-coin.md"), /^# Collect Coin\n/);
+	const plan = f.read("design/demo/TECH-PLAN.md");
+	assert.match(plan, /### Slice 1: Collect Coin/);
+	assert.match(plan, /- `src\/shared\/CollectCoinLogic\.luau`/);
+	assert.match(plan, /- `src\/shared\/Remotes\.luau`/);
+	assert.match(plan, /- `design\/demo\/features\/collect-coin\.md`/);
+	assert.match(plan, /Skills:\n- `roblox-networking`\n- `roblox-security`\n- `roblox-data`\n- `verify-game`/);
+});
+
+test("createVertical is atomic on collision and leaves zero partial writes", () => {
+	const f = fixture();
+	fs.writeFileSync(path.join(f.root, "src/client/Controllers/CoinController.luau"), "-- existing\n");
+	const beforeRemotes = f.read("src/shared/Remotes.luau");
+	const beforePlan = f.read("design/demo/TECH-PLAN.md");
+	assert.throws(() => createVertical(f.root, "Coin", "demo"), /already exists/);
+	assert.equal(f.exists("src/shared/CoinLogic.luau"), false);
+	assert.equal(f.exists("src/server/Services/CoinService.luau"), false);
+	assert.equal(f.exists("tests/CoinLogic.spec.luau"), false);
+	assert.equal(f.exists("design/demo/features/coin.md"), false);
+	assert.equal(f.read("src/shared/Remotes.luau"), beforeRemotes);
+	assert.equal(f.read("design/demo/TECH-PLAN.md"), beforePlan);
+
+	const f2 = fixture();
+	createRemote(f2.root, "Coin", "event");
+	assert.throws(() => createVertical(f2.root, "Coin", "demo"), /already defined/);
+	assert.equal(f2.exists("src/shared/CoinLogic.luau"), false);
+	assert.equal(f2.exists("src/server/Services/CoinService.luau"), false);
+	assert.equal(f2.exists("src/client/Controllers/CoinController.luau"), false);
+	assert.equal(f2.exists("tests/CoinLogic.spec.luau"), false);
+});
+
+test("CLI vertical works with and without --game and validates arg count", () => {
+	const f = fixture();
+	const run = (...a) => spawnSync(process.execPath, [cli, ...a, "--root", f.root], { encoding: "utf8" });
+	const ok1 = run("vertical", "Ping");
+	assert.equal(ok1.status, 0, ok1.stderr);
+	assert.ok(f.exists("src/shared/PingLogic.luau"));
+
+	const ok2 = run("vertical", "BuyItem", "--game", "demo");
+	assert.equal(ok2.status, 0, ok2.stderr);
+	assert.ok(f.exists("design/demo/features/buy-item.md"));
+	assert.match(f.read("design/demo/TECH-PLAN.md"), /### Slice 1: Buy Item/);
+
+	assert.equal(run("vertical").status, 2);
+	assert.equal(run("vertical", "A", "B").status, 2);
 });

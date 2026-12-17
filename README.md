@@ -85,7 +85,7 @@ The script:
 - runs `git init` (it never commits);
 - runs the format, lint, unit test, type and build checks.
 
-You can run it again safely. Leave out the project id to use the folder name. `-SkipTools`, `-SkipPlugins` and `-SkipChecks` (`--skip-tools`, `--skip-plugins`, `--skip-checks` in bash) skip those steps. On Linux, a failed Studio plugin install is only a warning.
+You can run it again safely. Leave out the project id to use the folder name. `-SkipTools`, `-SkipPlugins` and `-SkipChecks` (`--skip-tools`, `--skip-plugins`, `--skip-checks` in bash) skip those steps, and `-CleanTemplate` (`--clean-template` in bash) strips boilerplate-only tests and docs (`scripts/clean-template.mjs`) when initializing a standalone game repo. On Linux, a failed Studio plugin install is only a warning.
 
 **3. Fill in `studio-profile.md`**: your audience, platforms, hard rules, and games you've already made. The designer reads it before pitching.
 
@@ -179,7 +179,6 @@ src/
   shared/            ReplicatedStorage.Shared: Remotes, GameConfig, Kit/
 tests/               unit tests (*.spec.luau), run by Lune (.lune/test.luau)
 design/<game>/       design docs, plans, decisions, test reports, and the pipeline ledger (state.json, STATUS.md)
-docs/                benchmarks, specs and plans for the boilerplate itself
 .context/            slice context packs written by scripts/context.mjs (gitignored)
 assets/              .rbxm exports of the map and models
 scripts/
@@ -188,10 +187,11 @@ scripts/
   sync-skills.mjs    installs the pinned skills
   skill-index.mjs    writes and checks .agents/skills/INDEX.md
   check.mjs          the project checks (--quick or full)
-  new.mjs            generators: service, controller, remote, spec, feature, slice
+  new.mjs            generators: service, controller, remote, spec, feature, slice, vertical
   pipeline.mjs       the pipeline ledger for design/<game>/
-  context.mjs        slice context packs
-  release.mjs        read-only release preflight
+  context.mjs        slice context packs (with scoped --agent skills)
+  release.mjs        read-only release preflight (--strict for JSON gate files)
+  clean-template.mjs strips boilerplate-only files for spawned game repos
 AGENTS.md            the producer's instructions: team, pipeline, checkpoints, rules
 AGENT-RULES.md       the short rules every worker agent reads
 studio-profile.md    your studio's rules, plus how tests swap the DataStore and use the dev hooks
@@ -218,14 +218,15 @@ studio-profile.md    your studio's rules, plus how tests swap the DataStore and 
 - `spec <src/path/Module.luau>`: a spec under `tests/` mirroring the module, with the require path filled in.
 - `feature <game> <slug>` or `feature <slug> --game <game>`: `design/<game>/features/<slug>.md` from the `verify-game` template.
 - `slice <game> <slug>` or `slice <slug> --game <game>`: appends the next numbered `### Slice N` to `design/<game>/TECH-PLAN.md`.
+- `vertical <Name> [--game <game>]`: wires `src/shared/<Name>Logic.luau`, `tests/<Name>Logic.spec.luau`, `Remotes.luau` entry, `src/server/Services/<Name>Service.luau` (with `RemoteHandler` + `DataService`), `src/client/Controllers/<Name>Controller.luau`, and (with `--game`) its feature file and `TECH-PLAN.md` slice.
 
 **Pipeline ledger:** `design/<game>/state.json` holds the stage, checkpoint and slices; `node scripts/pipeline.mjs` (`init`, `add-slice`, `start`, `move`, `block`, `set`, `next`, `status`) changes it and regenerates `STATUS.md`, so never edit `STATUS.md` by hand. `start` refuses a slice whose files overlap an active one.
 
-**Context packs:** `node scripts/context.mjs <game> <slice>` writes `.context/<game>/<slice>.md` from `TECH-PLAN.md`, so a dispatch passes a path instead of pasted plan text.
+**Context packs:** `node scripts/context.mjs <game> <slice> [--agent <name>]` writes `.context/<game>/<slice>.md` from `TECH-PLAN.md` with a scoped `## Skills` list (explicit `Skills:` block or up to 4 inferred skills filtered by the agent's skill list), so a dispatch passes a path instead of pasted plan text.
 
-**Release preflight:** `node scripts/release.mjs preflight <game>` reads the design docs and reports what blocks H3. It changes nothing.
+**Release preflight:** `node scripts/release.mjs preflight <game> [--strict]` checks `state.json`, `default.project.json` placeholder `ProjectId`, `gate.json` (or `TEST-REPORT.md` fallback), and `release-actions.json` (or `RELEASE.md` fallback) and reports what blocks H3. Pass `--strict` to require structured JSON gates. It changes nothing.
 
-**Checks:** `node scripts/check.mjs --quick` runs format, lint, Lune tests, the Node script tests and the skill-index check; `node scripts/check.mjs` adds stale installs, `globalTypes.d.luau`, the strict type check and `rojo build`. Agents run quick while iterating and the full check before finishing. CI runs the full one on every push.
+**Checks:** `node scripts/check.mjs --quick` runs format, lint and Lune tests; `node scripts/check.mjs` adds the Node script tests, the skill-index check, stale installs, `globalTypes.d.luau`, the strict type check and `rojo build`. Agents run quick while iterating and the full check before finishing. CI runs the full one on every push.
 
 ## Customizing
 

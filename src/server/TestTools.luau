@@ -48,6 +48,7 @@ local function effectiveStoreName(): string
 end
 
 local TestTools = {}
+local swapCounter = 0
 
 function TestTools.status(): Status
 	return {
@@ -64,7 +65,8 @@ end
 
 function TestTools.swapStore(): string
 	assertEditMode()
-	local name = `{ServerConfig.DataStoreName}_test{os.time()}`
+	swapCounter += 1
+	local name = `{ServerConfig.DataStoreName}_test{os.time()}_{swapCounter}`
 	ServerStorage:SetAttribute(OVERRIDE_ATTRIBUTE, name)
 	return name
 end

@@ -28,3 +28,4 @@ globalTypes.d.luau
 /opencode.json
 .cache/
 /.context/
+/.commandcode/
