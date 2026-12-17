@@ -10,7 +10,10 @@
 -- Registration is free on live servers; calling hooks there errors.
 
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+
+local Clock = require(ReplicatedStorage.Shared.Kit.Clock)
 
 local ENABLED = RunService:IsStudio()
 
@@ -54,7 +57,7 @@ function DevHooks.markFunnel(player: Player, step: string)
 		funnel[player.UserId] = steps
 	end
 	if steps[step] == nil then
-		steps[step] = os.clock()
+		steps[step] = Clock.now()
 	end
 end
 
@@ -69,7 +72,7 @@ function DevHooks.getState(): { [string]: any }
 	for _, player in Players:GetPlayers() do
 		players[player.Name] = { userId = player.UserId, funnel = DevHooks.getFunnel(player) }
 	end
-	local state: { [string]: any } = { clock = os.clock(), players = players, hooks = DevHooks.list() }
+	local state: { [string]: any } = { clock = Clock.now(), players = players, hooks = DevHooks.list() }
 	for key, provider in stateProviders do
 		state[key] = provider()
 	end
@@ -82,6 +85,19 @@ end)
 
 Players.PlayerRemoving:Connect(function(player)
 	funnel[player.UserId] = nil
+end)
+
+DevHooks.register("setClock", function(t: any)
+	return Clock.freeze(t)
+end)
+
+DevHooks.register("advanceClock", function(dt: any)
+	return Clock.advance(dt)
+end)
+
+DevHooks.register("resetClock", function()
+	Clock.reset()
+	return Clock.now()
 end)
 
 return DevHooks

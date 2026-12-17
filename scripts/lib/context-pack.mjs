@@ -1,6 +1,8 @@
 // Builds a per-slice context pack (markdown) from design/<game>/TECH-PLAN.md.
 import fs from "node:fs";
 import path from "node:path";
+import { extractSections } from "./skill-index.mjs";
+import { renderRepoMap } from "./repo-map.mjs";
 
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 
@@ -139,11 +141,13 @@ export function resolveSliceSkills({ root, files = [], body = "", proves = [], e
 		const skillFile = path.join(skillsDir, name, "SKILL.md");
 		if (fs.existsSync(skillFile) && fs.statSync(skillFile).isFile()) {
 			const bytes = fs.statSync(skillFile).size;
+			const readMode = bytes < 15360 ? "read whole" : "read relevant sections";
 			return {
 				name,
 				path: `.agents/skills/${name}/SKILL.md`,
 				bytes,
-				readMode: bytes < 15360 ? "read whole" : "read relevant sections",
+				readMode,
+				...(bytes >= 15360 ? { sections: extractSections(fs.readFileSync(skillFile, "utf8")) } : {}),
 			};
 		}
 		return { name, missing: true };
@@ -174,8 +178,12 @@ export function buildContextPack({ root, game, slice, agent = null }) {
 	} else {
 		for (const s of skills) {
 			if (s.missing) out.push(`- \`${s.name}\` (missing)`);
-			else if (s.path) out.push(`- \`${s.name}\` (\`${s.path}\`, ${(s.bytes / 1024).toFixed(1)} KB, ${s.readMode})`);
-			else out.push(`- \`${s.name}\``);
+			else if (s.path) {
+				out.push(`- \`${s.name}\` (\`${s.path}\`, ${(s.bytes / 1024).toFixed(1)} KB, ${s.readMode})`);
+				if (s.sections?.length) {
+					out.push(`  Sections: ${s.sections.map((sec) => `${sec.title} (L${sec.start}-L${sec.end})`).join(", ")}`);
+				}
+			} else out.push(`- \`${s.name}\``);
 		}
 	}
 	out.push("");
@@ -194,6 +202,16 @@ export function buildContextPack({ root, game, slice, agent = null }) {
 	for (const f of proves) {
 		const abs = path.join(root, f);
 		out.push(`### \`${f}\``, "", fs.existsSync(abs) && fs.statSync(abs).isFile() ? read(abs) : "(not written yet)", "");
+	}
+
+	if (fs.existsSync(path.join(root, "src"))) {
+		const mapLines = renderRepoMap(root).split("\n");
+		const firstHeading = mapLines.findIndex((l) => l.startsWith("## "));
+		const bodyLines = (firstHeading >= 0 ? mapLines.slice(firstHeading) : mapLines).map((l) =>
+			l.startsWith("## ") ? `#${l}` : l,
+		);
+		out.push("## Repo map", "", ...bodyLines);
+		if (bodyLines.at(-1) !== "") out.push("");
 	}
 
 	out.push("## Decisions (last 20 lines)", "");

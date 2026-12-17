@@ -68,6 +68,7 @@ test("pack has body, files, missing marker, feature, last 20 decisions, no times
 	assert.match(a, /src\/server\/Missing\.luau.*\(missing\)/);
 	assert.doesNotMatch(a, /CoinService\.luau.*\(missing\)/);
 	assert.match(a, /Walk over a coin/);
+	assert.match(a, /## Repo map\n\n### Services \(src\/server\/Services\/\)\n\n- `CoinService`/);
 	assert.doesNotMatch(a, /decision-line-5\b/);
 	assert.match(a, /decision-line-6\b/);
 	assert.match(a, /decision-line-25\b/);
@@ -205,17 +206,19 @@ Skills:
 - \`big-skill\`
 - \`absent-skill\`
 `);
-	const mkSkill = (name, size) => {
+	const mkSkill = (name, size, bodyText) => {
 		const dir = path.join(root, ".agents", "skills", name);
 		fs.mkdirSync(dir, { recursive: true });
-		fs.writeFileSync(path.join(dir, "SKILL.md"), "a".repeat(size));
+		fs.writeFileSync(path.join(dir, "SKILL.md"), bodyText ?? "a".repeat(size));
 	};
 	mkSkill("small-skill", 1024);
-	mkSkill("big-skill", 20480);
+	const bigHeader = "---\nname: big-skill\n---\n## Overview\nhello\n## Rules\n";
+	mkSkill("big-skill", 20480, bigHeader + "a".repeat(20480 - bigHeader.length) + "\n");
 
 	const pack = buildContextPack({ root, game: "demo", slice: "1" });
 	assert.match(pack, /- `small-skill` \(`\.agents\/skills\/small-skill\/SKILL\.md`, 1\.0 KB, read whole\)/);
 	assert.match(pack, /- `big-skill` \(`\.agents\/skills\/big-skill\/SKILL\.md`, 20\.0 KB, read relevant sections\)/);
+	assert.match(pack, /  Sections: Overview \(L4-L5\), Rules \(L6-L7\)/);
 	assert.match(pack, /- `absent-skill` \(missing\)/);
 
 	const resolved = resolveSliceSkills({ root, explicitSkills: ["small-skill", "small-skill"] });

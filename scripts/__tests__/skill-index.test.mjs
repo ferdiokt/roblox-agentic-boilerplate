@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { isIndexStale, renderIndex } from "../lib/skill-index.mjs";
+import { extractSections, isIndexStale, renderIndex } from "../lib/skill-index.mjs";
 
 function fixture() {
 	const dir = fs.mkdtempSync(path.join(os.tmpdir(), "skills-"));
@@ -24,7 +24,7 @@ test("rows sorted, stray ignored, columns filled", () => {
 	assert.ok(md.indexOf("alpha") < md.indexOf("beta"));
 	assert.ok(!md.includes("stray"));
 	const bytes = fs.statSync(path.join(dir, "alpha", "SKILL.md")).size;
-	assert.ok(md.includes(`| alpha | ${bytes} | Does alpha things. | When, Rules |`));
+	assert.ok(md.includes(`| alpha | ${bytes} | Does alpha things. | When (L8-L11), Rules (L12-L14) |`));
 });
 
 test("quoted multi-line description collapses and escapes pipes; no sections is -", () => {
@@ -41,7 +41,29 @@ test("headings inside fenced code are not sections", () => {
 		"---\ndescription: D.\n---\n## Real\n````markdown\n## Summary\n```\n## Still code\n````\n~~~\n## Tilde code\n~~~\n## After\n",
 	);
 	const row = renderIndex(dir).split("\n").find((l) => l.startsWith("| delta "));
-	assert.match(row, /\| Real, After \|$/);
+	assert.match(row, /\| Real \(L4-L12\), After \(L13-L13\) \|$/);
+});
+
+test("extractSections computes exact 1-based line ranges across frontmatter and fenced blocks", () => {
+	const text = [
+		"---",
+		"name: sample",
+		"description: test",
+		"---",
+		"# Sample",
+		"## Intro",
+		"line 7",
+		"```luau",
+		"## Not A Section",
+		"```",
+		"## Deep Dive",
+		"line 12",
+		"",
+	].join("\n");
+	assert.deepEqual(extractSections(text), [
+		{ title: "Intro", start: 6, end: 10 },
+		{ title: "Deep Dive", start: 11, end: 12 },
+	]);
 });
 
 test("falls back to first non-heading line", () => {

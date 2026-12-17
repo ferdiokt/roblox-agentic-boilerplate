@@ -24,10 +24,22 @@ const ids = (profile) => buildSteps({ profile, root: ".", testFiles: [] }).map((
 const step = (id) => buildSteps({ profile: "full", root: ".", testFiles: [] }).find((s) => s.id === id);
 
 test("quick profile ids", () => {
-	assert.deepEqual(ids("quick"), ["format", "lint", "lune"]);
+	assert.deepEqual(ids("quick"), ["format", "lint", "lune", "invariants"]);
 });
 test("full profile ids", () => {
-	assert.deepEqual(ids("full"), ["format", "lint", "lune", "script-tests", "skill-index", "install", "types", "typecheck", "build"]);
+	assert.deepEqual(ids("full"), [
+		"format",
+		"lint",
+		"lune",
+		"invariants",
+		"script-tests",
+		"skill-index",
+		"repo-map",
+		"install",
+		"types",
+		"typecheck",
+		"build",
+	]);
 });
 test("typecheck needs install and types", () => {
 	assert.ok(step("typecheck").needs.includes("install"));

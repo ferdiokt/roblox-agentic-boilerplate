@@ -8,16 +8,16 @@ Short rules for every specialist. The producer's pipeline is in `AGENTS.md`; you
 - Every new module uses `--!strict`.
 - Validate every remote argument on the server.
 - Valuable state is server-authoritative.
-- Quick check: `node scripts/check.mjs --quick`.
+- Quick check: `node scripts/check.mjs --quick` (format, lint, Lune tests, architecture invariants).
 - Full check before finishing: `node scripts/check.mjs`.
 - Feature file updates in the same change.
 - Studio work follows `verify-game` and `TestTools`.
 - Fresh `_test<unix>` store per Play; never touch live data.
 - Stop your sessions, clean scaffolds and restore the store.
-- Skills: load only the skills listed under `## Skills` in the context pack; if none are listed, look up the rows you need in `.agents/skills/INDEX.md` (don't read the whole index).
-- Read whole skills under 15 KB (or when most sections apply); otherwise read the relevant sections first, the rest only if needed.
+- Skills: load only the skills listed under `## Skills` in the context pack (use any listed `L<start>-L<end>` section ranges to avoid reading whole large files); if none are listed, look up the rows you need in `.agents/skills/INDEX.md` (don't read the whole index).
+- Read whole skills under 15 KB (or when most sections apply); otherwise read only the listed line ranges first.
 - Say which skills you loaded.
-- Read the context pack path passed by the producer.
+- Read the context pack path passed by the producer (it embeds a compact `## Repo map` of existing services, controllers, remotes, Kit modules, and DevHooks).
 - Do not open whole design docs unless needed.
 - Never publish, upload, price or spend without explicit yes.
 - Report in 15 lines or fewer unless a report file is named.
