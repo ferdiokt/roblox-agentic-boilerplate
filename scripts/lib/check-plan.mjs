@@ -174,3 +174,77 @@ export async function downloadTypes(root, fetchImpl = globalThis.fetch) {
 export function missingToolMessage(command) {
 	return `missing tool "${command}": run "rokit install" in the repo root, then open a new terminal so the Rokit shims are on PATH.`;
 }
+
+const NOISE_LINE = /^(?:\[INFO\]|\[WARN\] client does not allow didChangeWatchedFiles|Created sourcemap at )/;
+
+export function trimFailureOutput(out, maxLines = 20) {
+	const lines = String(out ?? "")
+		.replace(/\r\n/g, "\n")
+		.split("\n")
+		.map((l) => l.trimEnd())
+		.filter((l) => l.trim() !== "" && !NOISE_LINE.test(l));
+	if (lines.length <= maxLines) return lines.join("\n");
+	const rest = lines.length - maxLines;
+	return [...lines.slice(0, maxLines), `... (+${rest} more lines)`].join("\n");
+}
+
+export function formatCheckReport({ profile, steps, results, mode = "default", maxLines = 20 }) {
+	const byId = results instanceof Map ? results : new Map(results.map((r) => [r.id, r]));
+	let pass = 0;
+	let skip = 0;
+	let fail = 0;
+	for (const s of steps) {
+		const r = byId.get(s.id);
+		if (r.status === "PASS") pass++;
+		else if (r.status === "SKIP") skip++;
+		else fail++;
+	}
+	const ok = fail === 0;
+
+	if (mode === "json") {
+		return `${JSON.stringify(
+			{
+				ok,
+				profile,
+				summary: { pass, skip, fail },
+				steps: steps.map((s) => {
+					const r = byId.get(s.id);
+					return {
+						id: s.id,
+						label: s.label,
+						status: r.status,
+						...(r.status === "FAIL" ? { out: trimFailureOutput(r.out, maxLines) } : {}),
+					};
+				}),
+			},
+			null,
+			2,
+		)}\n`;
+	}
+
+	if (mode === "compact") {
+		if (ok) {
+			return `PASS ${profile} (${pass}/${steps.length} passed${skip ? `, ${skip} skipped` : ""})\n`;
+		}
+		const out = [`FAIL ${profile} (${pass} passed, ${skip} skipped, ${fail} failed)`];
+		for (const s of steps) {
+			const r = byId.get(s.id);
+			if (r.status !== "FAIL") continue;
+			out.push(`FAIL ${s.id} (${s.label})`);
+			const trimmed = trimFailureOutput(r.out, maxLines);
+			if (trimmed) out.push(trimmed);
+		}
+		return `${out.join("\n")}\n`;
+	}
+
+	const out = [];
+	for (const s of steps) {
+		const r = byId.get(s.id);
+		out.push(`${r.status} ${s.id} (${s.label})\n`);
+		if (r.status !== "PASS" && r.status !== "SKIP" && r.out) {
+			out.push(r.out.endsWith("\n") ? r.out : `${r.out}\n`);
+		}
+	}
+	out.push(`SUMMARY ${pass} passed, ${skip} skipped, ${fail} failed\n`);
+	return out.join("");
+}

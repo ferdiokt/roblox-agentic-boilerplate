@@ -136,6 +136,29 @@ export function nextAction(state) {
 	return state.waitingOnUser || "nothing pending";
 }
 
+export function checkScope(state, id, changedFiles, { strict = false } = {}) {
+	const s = find(state, id);
+	const allowed = s.files.map(normalizePath);
+	const designPrefix = normalizePath(`design/${state.game}`);
+	const matches = (fileNorm, ruleNorm) => fileNorm === ruleNorm || fileNorm.startsWith(`${ruleNorm}/`);
+
+	const inScope = [];
+	const outOfScope = [];
+	const seen = new Set();
+	for (const raw of changedFiles) {
+		const clean = String(raw).trim().replaceAll("\\", "/").replace(/^\.\//, "");
+		if (!clean || seen.has(clean)) continue;
+		seen.add(clean);
+		const norm = normalizePath(clean);
+		const ok = allowed.some((a) => matches(norm, a)) || (!strict && matches(norm, designPrefix));
+		if (ok) inScope.push(clean);
+		else outOfScope.push(clean);
+	}
+	inScope.sort();
+	outOfScope.sort();
+	return { ok: outOfScope.length === 0, slice: id, inScope, outOfScope };
+}
+
 export function renderStatus(state) {
 	const sl = state.slices;
 	const list = (items) => (items.length ? items.join("; ") : "none");

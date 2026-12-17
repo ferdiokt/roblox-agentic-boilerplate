@@ -12,6 +12,9 @@ local DEFINITIONS: { [string]: Kind } = {
 	-- GENERATED REMOTES (new.mjs inserts here)
 }
 
+-- Updated automatically by scripts/new.mjs to a strict union of defined remote names.
+export type RemoteName = string
+
 local FOLDER_NAME = "Remotes"
 
 local Remotes = {}
@@ -40,7 +43,7 @@ function Remotes.init()
 	end
 end
 
-function Remotes.get(name: string): Instance
+function Remotes.get(name: RemoteName): Instance
 	assert(DEFINITIONS[name], `Remotes: "{name}" is not defined in Remotes.luau`)
 	local folder = if RunService:IsServer()
 		then ReplicatedStorage:FindFirstChild(FOLDER_NAME)
@@ -49,15 +52,15 @@ function Remotes.get(name: string): Instance
 	return if RunService:IsServer() then folder:FindFirstChild(name) :: Instance else folder:WaitForChild(name)
 end
 
-function Remotes.event(name: string): RemoteEvent
+function Remotes.event(name: RemoteName): RemoteEvent
 	return Remotes.get(name) :: RemoteEvent
 end
 
-function Remotes.unreliable(name: string): UnreliableRemoteEvent
+function Remotes.unreliable(name: RemoteName): UnreliableRemoteEvent
 	return Remotes.get(name) :: UnreliableRemoteEvent
 end
 
-function Remotes.func(name: string): RemoteFunction
+function Remotes.func(name: RemoteName): RemoteFunction
 	return Remotes.get(name) :: RemoteFunction
 end
 

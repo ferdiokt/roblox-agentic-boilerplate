@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import {
 	addSlice,
 	blockSlice,
+	checkScope,
 	createState,
 	loadState,
 	moveSlice,
@@ -291,4 +292,64 @@ test("CLI set failure paths leave files unchanged", () => {
 	assert.equal(r.status, 1);
 	assert.match(r.stderr, /missing state.json for g/);
 	assert.equal(fs.existsSync(path.join(empty, "design")), false);
+});
+
+test("checkScope allows slice files and design/<game> unless strict, and flags out-of-scope edits", () => {
+	const s = createState("g", "build");
+	addSlice(s, { id: "s1", name: "Collect", files: ["src/server/Services/CoinService.luau", "src/shared/Kit"] });
+	const ok = checkScope(s, "s1", [
+		"src/server/Services/CoinService.luau",
+		"src/shared/Kit/NewHelper.luau",
+		"design/g/features/collect.md",
+	]);
+	assert.equal(ok.ok, true);
+	assert.deepEqual(ok.outOfScope, []);
+
+	const strictFail = checkScope(s, "s1", ["design/g/features/collect.md"], { strict: true });
+	assert.equal(strictFail.ok, false);
+	assert.deepEqual(strictFail.outOfScope, ["design/g/features/collect.md"]);
+
+	const drift = checkScope(s, "s1", ["src/server/Services/CoinService.luau", "src/server/Services/ShopService.luau", "src/server"]);
+	assert.equal(drift.ok, false);
+	assert.deepEqual(drift.outOfScope, ["src/server", "src/server/Services/ShopService.luau"]);
+});
+
+test("CLI check-scope and atomic dispatch work end-to-end and roll back on error", () => {
+	const root = seeded();
+	fs.mkdirSync(path.join(root, "team", "agents"), { recursive: true });
+	fs.writeFileSync(
+		path.join(root, "team", "agents", "gameplay-engineer.md"),
+		'---\nname: gameplay-engineer\ndescription: "Build"\nseat: gameplay\naccess: full\nstudio: true\nskills: ["roblox-luau", "roblox-networking"]\n---\n\nBuild.\n',
+	);
+	fs.writeFileSync(
+		path.join(root, "design", "g", "TECH-PLAN.md"),
+		"# Plan\n\n### Slice 1: One\nFirst slice.\n\nFiles:\n- `src/a.luau`\n- `src/b.luau`\n",
+	);
+
+	// Unknown agent refuses atomically: state.json untouched, no .context file created.
+	const before = fs.readFileSync(statePath(root));
+	const badDispatch = cli(root, "dispatch", "s1", "--agent", "bogus-agent");
+	assert.equal(badDispatch.status, 1);
+	assert.match(badDispatch.stderr, /unknown agent/);
+	assert.ok(fs.readFileSync(statePath(root)).equals(before));
+	assert.equal(fs.existsSync(path.join(root, ".context")), false);
+
+	// Valid dispatch starts s1, writes STATUS.md + .context/g/s1.md, and returns JSON with --json.
+	const okDispatch = cli(root, "dispatch", "s1", "--agent", "gameplay-engineer", "--json");
+	assert.equal(okDispatch.status, 0, okDispatch.stderr);
+	const payload = JSON.parse(okDispatch.stdout);
+	assert.equal(payload.slice, "s1");
+	assert.equal(payload.status, "building");
+	assert.equal(payload.ownerAgent, "gameplay-engineer");
+	assert.ok(fs.existsSync(path.join(root, payload.contextPack)));
+	assert.ok(fs.existsSync(path.join(root, "design", "g", "STATUS.md")));
+
+	// check-scope via --files flag
+	const scopeOk = cli(root, "check-scope", "s1", "--files", "src/a.luau,design/g/STATUS.md", "--json");
+	assert.equal(scopeOk.status, 0, scopeOk.stderr);
+	assert.equal(JSON.parse(scopeOk.stdout).ok, true);
+
+	const scopeBad = cli(root, "check-scope", "s1", "--files", "src/a.luau,src/unrelated.luau");
+	assert.equal(scopeBad.status, 1);
+	assert.match(scopeBad.stderr, /out of scope: src\/unrelated\.luau/);
 });

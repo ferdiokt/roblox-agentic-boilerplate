@@ -8,10 +8,10 @@ Short rules for every specialist. The producer's pipeline is in `AGENTS.md`; you
 - Every new module uses `--!strict`.
 - Validate every remote argument on the server.
 - Valuable state is server-authoritative.
-- Quick check: `node scripts/check.mjs --quick` (format, lint, Lune tests, architecture invariants).
-- Full check before finishing: `node scripts/check.mjs`.
+- Quick check: `node scripts/check.mjs --quick --compact` (format, lint, Lune tests, architecture invariants).
+- Full check before finishing: `node scripts/check.mjs --compact`.
 - Feature file updates in the same change.
-- Studio work follows `verify-game` and `TestTools`.
+- Studio work follows `verify-game` and `TestTools` (batch live assertions in one call via `TestTools.runChecks`).
 - Fresh `_test<unix>` store per Play; never touch live data.
 - Stop your sessions, clean scaffolds and restore the store.
 - Skills: load only the skills listed under `## Skills` in the context pack (use any listed `L<start>-L<end>` section ranges to avoid reading whole large files); if none are listed, look up the rows you need in `.agents/skills/INDEX.md` (don't read the whole index).

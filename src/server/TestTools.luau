@@ -8,8 +8,12 @@ local RunService = game:GetService("RunService")
 local ServerScriptService = game:GetService("ServerScriptService")
 local ServerStorage = game:GetService("ServerStorage")
 
+local CheckRunner = require(script.Parent.CheckRunner)
 local ServerConfig = require(script.Parent.ServerConfig)
 local StoreName = require(script.Parent.StoreName)
+
+export type CheckSpec = CheckRunner.CheckSpec
+export type RunResult = CheckRunner.RunResult
 
 local OVERRIDE_ATTRIBUTE = "DataStoreOverride" -- same attribute DataService reads, on ServerStorage
 local SCAFFOLD_PREFIX = "VerifyScaffold_"
@@ -110,6 +114,12 @@ function TestTools.removeScaffold(): number
 		end
 	end
 	return destroyed
+end
+
+-- One-shot batch assertion helper for eval_server_runtime / Studio MCP verification.
+function TestTools.runChecks(checks: { CheckSpec }): RunResult
+	assert(RunService:IsStudio(), "TestTools.runChecks only runs in Studio")
+	return CheckRunner.run(checks)
 end
 
 return table.freeze(TestTools)
