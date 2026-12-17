@@ -3,6 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { extractDefinedRemotes } from "./invariants.mjs";
 
 const TEMPLATES = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "templates");
 export const REMOTES_SENTINEL = "-- GENERATED REMOTES (new.mjs inserts here)";
@@ -91,7 +92,13 @@ export function createRemote(root, name, kind) {
 	const { abs, cls, eol, lines, at } = validateRemoteTarget(root, name, kind);
 	const indent = /^\s*/.exec(lines[at])[0];
 	lines.splice(at + 1, 0, `${indent}${name} = "${cls}",`);
-	fs.writeFileSync(abs, lines.join(eol));
+	let next = lines.join(eol);
+	const defined = [...extractDefinedRemotes(next)].sort();
+	if (defined.length > 0 && /^export type RemoteName\s*=/m.test(next)) {
+		const union = defined.map((n) => `"${n}"`).join(" | ");
+		next = next.replace(/^export type RemoteName\s*=.*$/m, `export type RemoteName = ${union}`);
+	}
+	fs.writeFileSync(abs, next);
 	return {
 		created: [],
 		manual: [`Added ${name} (${cls}) to ${REMOTES_FILE}; add the server handler and validate every argument.`],

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// One-command project checks. Usage: node scripts/check.mjs [--quick]
+// One-command project checks. Usage: node scripts/check.mjs [--quick] [--compact | --json]
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -8,6 +8,7 @@ import {
 	buildSteps,
 	discoverScriptTests,
 	downloadTypes,
+	formatCheckReport,
 	markInstalled,
 	missingToolMessage,
 	needsInstall,
@@ -16,7 +17,9 @@ import {
 } from "./lib/check-plan.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const profile = process.argv.includes("--quick") ? "quick" : "full";
+const argv = process.argv.slice(2);
+const profile = argv.includes("--quick") ? "quick" : "full";
+const mode = argv.includes("--json") ? "json" : argv.includes("--compact") ? "compact" : "default";
 
 function run({ cmd, args }) {
 	return new Promise((resolve) => {
@@ -73,16 +76,6 @@ async function execute(step) {
 const steps = buildSteps({ profile, root, testFiles: discoverScriptTests(root) });
 const results = new Map((await runSteps(steps, execute)).map((r) => [r.id, r]));
 
-let pass = 0;
-let skip = 0;
-let fail = 0;
-for (const s of steps) {
-	const r = results.get(s.id);
-	console.log(`${r.status} ${s.id} (${s.label})`);
-	if (r.status !== "PASS" && r.status !== "SKIP") process.stdout.write(r.out);
-	if (r.status === "PASS") pass++;
-	else if (r.status === "SKIP") skip++;
-	else fail++;
-}
-console.log(`SUMMARY ${pass} passed, ${skip} skipped, ${fail} failed`);
-process.exit(fail ? 1 : 0);
+process.stdout.write(formatCheckReport({ profile, steps, results, mode }));
+const failed = [...results.values()].some((r) => r.status === "FAIL");
+process.exit(failed ? 1 : 0);

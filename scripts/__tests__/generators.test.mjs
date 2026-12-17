@@ -273,3 +273,15 @@ test("CLI vertical works with and without --game and validates arg count", () =>
 	assert.equal(run("vertical").status, 2);
 	assert.equal(run("vertical", "A", "B").status, 2);
 });
+
+test("createRemote updates export type RemoteName into a sorted literal union when present", () => {
+	const f = fixture();
+	fs.writeFileSync(
+		path.join(f.root, "src/shared/Remotes.luau"),
+		`local DEFINITIONS = {\n\t${SENTINEL}\n}\nexport type RemoteName = string\n`,
+	);
+	createRemote(f.root, "Buy", "event");
+	assert.match(f.read("src/shared/Remotes.luau"), /export type RemoteName = "Buy"/);
+	createRemote(f.root, "Aim", "unreliable");
+	assert.match(f.read("src/shared/Remotes.luau"), /export type RemoteName = "Aim" \| "Buy"/);
+});

@@ -7,12 +7,14 @@ import {
 	buildSteps,
 	discoverScriptTests,
 	downloadTypes,
+	formatCheckReport,
 	luauLspVersion,
 	markInstalled,
 	missingToolMessage,
 	needsInstall,
 	needsTypes,
 	runSteps,
+	trimFailureOutput,
 } from "../lib/check-plan.mjs";
 
 const ROKIT = (v) => `[tools]\nrojo = "rojo-rbx/rojo@7.7.1"\nluau-lsp = "JohnnyMorganz/luau-lsp@${v}"\n`;
@@ -132,4 +134,36 @@ test("missingToolMessage", () => {
 	assert.match(m, /missing tool "selene"/);
 	assert.match(m, /"rokit install"/);
 	assert.match(m, /new terminal/);
+});
+test("trimFailureOutput strips noise and caps lines", () => {
+	const raw = "[INFO] Loading\nCreated sourcemap at sourcemap.json\n[WARN] client does not allow didChangeWatchedFiles\nerr1\nerr2\nerr3\n";
+	assert.equal(trimFailureOutput(raw, 2), "err1\nerr2\n... (+1 more lines)");
+});
+test("formatCheckReport supports compact and json modes", () => {
+	const steps = [
+		{ id: "format", label: "stylua" },
+		{ id: "install", label: "wally install" },
+		{ id: "lint", label: "selene" },
+	];
+	const passRes = [
+		{ id: "format", status: "PASS", out: "" },
+		{ id: "install", status: "SKIP", out: "up to date\n" },
+		{ id: "lint", status: "PASS", out: "" },
+	];
+	assert.equal(formatCheckReport({ profile: "quick", steps, results: passRes, mode: "compact" }), "PASS quick (2/3 passed, 1 skipped)\n");
+
+	const failRes = [
+		{ id: "format", status: "PASS", out: "" },
+		{ id: "install", status: "SKIP", out: "" },
+		{ id: "lint", status: "FAIL", out: "[INFO] noise\nsrc/a.luau:4: bad\n" },
+	];
+	const compactFail = formatCheckReport({ profile: "quick", steps, results: failRes, mode: "compact" });
+	assert.match(compactFail, /^FAIL quick \(1 passed, 1 skipped, 1 failed\)\nFAIL lint \(selene\)\nsrc\/a\.luau:4: bad\n$/);
+	assert.doesNotMatch(compactFail, /PASS format/);
+
+	const parsed = JSON.parse(formatCheckReport({ profile: "quick", steps, results: failRes, mode: "json" }));
+	assert.equal(parsed.ok, false);
+	assert.deepEqual(parsed.summary, { pass: 1, skip: 1, fail: 1 });
+	assert.equal(parsed.steps[2].out, "src/a.luau:4: bad");
+	assert.equal("out" in parsed.steps[0], false);
 });
