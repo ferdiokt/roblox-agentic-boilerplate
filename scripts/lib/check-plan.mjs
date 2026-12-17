@@ -4,8 +4,20 @@ import fs from "node:fs";
 import path from "node:path";
 
 export const PROFILES = {
-	quick: ["format", "lint", "lune"],
-	full: ["format", "lint", "lune", "script-tests", "skill-index", "install", "types", "typecheck", "build"],
+	quick: ["format", "lint", "lune", "invariants"],
+	full: [
+		"format",
+		"lint",
+		"lune",
+		"invariants",
+		"script-tests",
+		"skill-index",
+		"repo-map",
+		"install",
+		"types",
+		"typecheck",
+		"build",
+	],
 };
 
 const cmd = (command, ...args) => ({ cmd: command, args });
@@ -16,6 +28,12 @@ export function buildSteps({ profile, root, testFiles }) {
 		format: { label: "stylua", kind: "spawn", commands: [cmd("stylua", "--check", "src", "tests")], needs: [] },
 		lint: { label: "selene", kind: "spawn", commands: [cmd("selene", "src")], needs: [] },
 		lune: { label: "lune tests", kind: "spawn", commands: [cmd("lune", "run", "test")], needs: [] },
+		invariants: {
+			label: "invariants",
+			kind: "spawn",
+			commands: [cmd("node", "scripts/invariants.mjs")],
+			needs: [],
+		},
 		"script-tests": {
 			label: "node script tests",
 			kind: "spawn",
@@ -27,6 +45,12 @@ export function buildSteps({ profile, root, testFiles }) {
 			label: "skill index",
 			kind: "spawn",
 			commands: [cmd("node", "scripts/skill-index.mjs", "--check")],
+			needs: [],
+		},
+		"repo-map": {
+			label: "repo map",
+			kind: "spawn",
+			commands: [cmd("node", "scripts/repo-map.mjs")],
 			needs: [],
 		},
 		install: { label: "wally install", kind: "spawn", commands: [cmd("wally", "install")], needs: [], cache: "install" },

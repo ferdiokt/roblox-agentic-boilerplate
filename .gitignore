@@ -5,6 +5,7 @@
 *.rbxlx.lock
 # Generated
 sourcemap.json
+/REPO-MAP.md
 roblox.yml
 Packages/
 ServerPackages/

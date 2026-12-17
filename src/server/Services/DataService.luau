@@ -19,6 +19,7 @@ local ServerStorage = game:GetService("ServerStorage")
 local DataTemplate = require(script.Parent.Parent.DataTemplate)
 local Migration = require(ReplicatedStorage.Shared.Kit.Migration)
 local ServerConfig = require(script.Parent.Parent.ServerConfig)
+local SessionLoader = require(script.Parent.Parent.SessionLoader)
 local StoreName = require(script.Parent.Parent.StoreName)
 
 type PlayerData = DataTemplate.PlayerData
@@ -83,23 +84,23 @@ local function loadPlayer(player: Player)
 	local activeStore = store
 	assert(activeStore, "DataService.init has not run")
 
-	local profile: Profile? = nil
-	for attempt = 1, LOAD_MAX_ATTEMPTS do
-		profile = activeStore:StartSessionAsync(`Player_{player.UserId}`, {
-			Cancel = function()
-				return player.Parent ~= Players
-			end,
-		})
-		if profile or player.Parent ~= Players then
-			break
-		end
-		if attempt < LOAD_MAX_ATTEMPTS then
-			task.wait(LOAD_RETRY_BASE_DELAY * attempt)
-			if player.Parent ~= Players then
-				break
-			end
-		end
-	end
+	local profile: Profile? = SessionLoader.load({
+		maxAttempts = LOAD_MAX_ATTEMPTS,
+		baseDelay = LOAD_RETRY_BASE_DELAY,
+		isConnected = function()
+			return player.Parent == Players
+		end,
+		startSession = function(): Profile?
+			return activeStore:StartSessionAsync(`Player_{player.UserId}`, {
+				Cancel = function()
+					return player.Parent ~= Players
+				end,
+			})
+		end,
+		wait = function(seconds: number)
+			task.wait(seconds)
+		end,
+	})
 
 	if player.Parent ~= Players then
 		if profile then

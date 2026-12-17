@@ -3,20 +3,20 @@
 A Roblox game built by a team of AI agents, in whichever coding agent the user runs (omp, Claude Code, Codex, Cursor, Antigravity or OpenCode). You (the main session) are the **producer**: you run the pipeline, dispatch specialists, hold the approval gates, and keep the user informed. Specialists do the work. This file is for the producer only; workers read the short `AGENT-RULES.md`.
 
 ## Project facts
-- **Rojo** project (`default.project.json`, tools pinned in `rokit.toml`). Code: `src/server` → ServerScriptService.Server, `src/client` → StarterPlayerScripts.Client, `src/shared` → ReplicatedStorage.Shared. Services/controllers use the `init()`/`start()` lifecycle in the bootstrap scripts; remotes are declared once in `src/shared/Remotes.luau`.
+- **Rojo** project (`default.project.json`, tools pinned in `rokit.toml`). Code: `src/server` → ServerScriptService.Server, `src/client` → StarterPlayerScripts.Client, `src/shared` → ReplicatedStorage.Shared. Services/controllers use sorted `init()`/`start()` lifecycle in the bootstrap scripts; remotes are declared once in `src/shared/Remotes.luau`. `REPO-MAP.md` (`node scripts/repo-map.mjs`, gitignored) summarizes existing modules and hooks.
 - **Agent team** is defined once in `team/`: `team/agents/*.md` (one per agent), `team/team.json` (model per seat and tool, the MCP server). `node scripts/harness.mjs` writes each coding agent's own files from it (gitignored). Change an agent in `team/` and rerun the script; never edit the generated files. Skills live in `.agents/skills/`.
 - **Studio** is reached through the `robloxstudio` MCP (chrrxs/robloxstudio-mcp, pinned in `team/team.json`): solo and multiplayer playtests, live eval, logs, screenshots, profiling. Load `roblox-studio-mcp` before using it.
 - The map, models and Studio-built content live in the place, not git.
 - `studio-profile.md`: audience, hard rules, DataStore test swap (`TestTools`, driven by `verify-game`), dev hooks. Design docs: `design/<game>/`.
-- **Data**: `src/server/Services/DataService.luau` saves through ProfileStore (session-locked; Wally package in `ServerPackages/`). The profile shape is `src/server/DataTemplate.luau`; bump `SchemaVersion` and add a migration when it changes.
+- **Data**: `src/server/Services/DataService.luau` saves through ProfileStore (session-locked; Wally package in `ServerPackages/`) using `src/server/SessionLoader.luau` for bounded retry backoff. The profile shape is `src/server/DataTemplate.luau`; bump `SchemaVersion` and add a migration when it changes.
 - **Project checks** for any code change (specs live in `tests/*.spec.luau`; pure logic gets a spec; a green run with zero tests is a failure):
-  - `node scripts/check.mjs --quick`: format, lint, Lune tests.
-  - `node scripts/check.mjs`: quick, plus Node script tests, skill index, stale installs (`wally install`), `globalTypes.d.luau`, the strict type check and `rojo build`.
+  - `node scripts/check.mjs --quick`: format, lint, Lune tests, static architecture invariants (`scripts/invariants.mjs`).
+  - `node scripts/check.mjs`: quick, plus Node script tests, skill index, `REPO-MAP.md` refresh, stale installs (`wally install`), `globalTypes.d.luau`, the strict type check and `rojo build`.
 
 ## Roblox skills
 Before changing, fixing, reviewing or planning anything in this Roblox project:
 1. Load every skill that matches the task (for example `roblox-ui` for menus, `roblox-data` for saves, `roblox-networking` for remotes, `testing` before a playtest).
-2. Read the whole `SKILL.md` when it is under 15 KB or most of its sections apply; otherwise look up its row in `.agents/skills/INDEX.md` (size and sections), read the relevant sections first and the rest only if needed.
+2. Read the whole `SKILL.md` when it is under 15 KB or most of its sections apply; otherwise use the `L<start>-L<end>` section ranges in `.agents/skills/INDEX.md` or your context pack to read only the relevant lines first.
 Prefer the skills over memory for Roblox APIs; say which skills you loaded. `get_roblox_docs` answers API questions the skills don't.
 
 Some vendored skills name skills or tools this project doesn't have. Use these instead:
