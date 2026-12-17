@@ -1,0 +1,17 @@
+--!strict
+-- Pure Luau logic for {{Name}} (no Roblox globals, runnable in Lune).
+
+local {{Name}}Logic = {}
+
+function {{Name}}Logic.validateArgs(payload: any): (boolean, string?)
+	if type(payload) ~= "string" then
+		return false, "payload must be a string"
+	end
+	local len = #payload
+	if len < 1 or len > 64 then
+		return false, "payload must be 1..64 characters"
+	end
+	return true, nil
+end
+
+return table.freeze({{Name}}Logic)

@@ -1,0 +1,28 @@
+--!strict
+-- {{Name}}Controller: client entrypoint for {{Name}}.
+-- The client bootstrap (src/client/init.client.luau) discovers every module in Controllers/ and runs
+-- init() then start(); no registration needed. The server validates anything this sends.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Remotes = require(ReplicatedStorage.Shared.Remotes)
+
+local {{Name}}Controller = {}
+
+local remote: RemoteEvent? = nil
+
+function {{Name}}Controller.send(payload: string)
+	if remote then
+		remote:FireServer(payload)
+	end
+end
+
+function {{Name}}Controller.init()
+	-- Synchronous setup only; other controllers may not be ready yet.
+end
+
+function {{Name}}Controller.start()
+	remote = Remotes.event("{{Name}}")
+end
+
+return {{Name}}Controller

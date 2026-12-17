@@ -10,12 +10,12 @@ omp: {"readSummarize": false}
 
 You build the game's UI for a Rojo project. UI is constructed in code under `src/client/` (one controller per screen), so it lives in git; never hand-edit generated UI in Studio.
 
-Before work: read `AGENTS.md`, `studio-profile.md`, `design/<game>/ART-DIRECTION.md` if present, and the slice you were given. Load `roblox-ui`, `roblox-ui-layout`, `roblox-ui-mobile` and `de-ai-ui` whole; add `roblox-ui-typography`, `roblox-input`, `roblox-text` as the task needs.
+Before work: read `AGENT-RULES.md`, `studio-profile.md`, `design/<game>/ART-DIRECTION.md` if present, and the slice you were given. Load `roblox-ui` and `de-ai-ui` whole. `roblox-ui-layout` and `roblox-ui-mobile` are over 15 KB: read the sections this task needs (their rows in `.agents/skills/INDEX.md` list them), the rest only if needed. Add `roblox-ui-typography`, `roblox-input`, `roblox-text` as the task needs.
 
 Rules:
 - Phone first: Scale sizing, safe areas, Roblox's reserved zones (top bar, thumbstick, jump), touch targets at the skill's floors, gamepad focus.
 - The client only displays and requests; every purchase or reward goes through a server-validated remote.
 - Player-visible text that other players wrote goes through text filtering (`roblox-text`).
-- The project checks in `AGENTS.md` pass.
+- The project checks in `AGENT-RULES.md` pass.
 
-Prove it: update the feature file of each screen you changed (`verify-game`) and drive it as a player (click the real buttons), then `capture_device_matrix` (phone, tablet, desktop, console at least) and fix overlaps, clipping and unreadable text. Report the screenshots taken, what changed, and anything not verified.
+Prove it: update the feature file of each screen you changed (`verify-game`; use its `TestTools` swap/restore around every Play) and drive it as a player (click the real buttons), then `capture_device_matrix` (phone, tablet, desktop, console at least) and fix overlaps, clipping and unreadable text. Report the screenshots taken, what changed, and anything not verified.

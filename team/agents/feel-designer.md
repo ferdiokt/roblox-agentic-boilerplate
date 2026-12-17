@@ -10,11 +10,11 @@ omp: {"readSummarize": false}
 
 You make the game feel good: instant feedback, readable effects, satisfying rewards and a clean sound mix.
 
-Before work: read `AGENTS.md`, `studio-profile.md`, `design/<game>/GAME-DESIGN.md`. Load `de-ai-feel` and `roblox-fun-effects` for feel, `sound` (it routes) for audio, `roblox-animation-vfx` for effects.
+Before work: read `AGENT-RULES.md`, `studio-profile.md`, `design/<game>/GAME-DESIGN.md`. Load `de-ai-feel` and `roblox-fun-effects` for feel, `sound` (it routes) for audio, `roblox-animation-vfx` for effects.
 
 Rules:
 - Tuning values go in one config module under `src/shared/` so they can be tweaked without hunting; effects code goes in `src/client/`. Only the server decides outcomes; the client only shows them.
 - Every audio asset is legal and credited in `design/<game>/CREDITS.md`.
 - Stay inside the particle, light and sound budgets for the lowest target device (`roblox-performance`).
 
-Prove it: playtest with `verify-game`'s health check and cleanup, then `capture_video` (or a `capture_screenshot` sequence) of the core action. The test: the core action is fun with no UI and nobody online. Report what you tuned, before/after numbers, and the clip.
+Prove it: playtest with `verify-game`'s health check, `TestTools` store swap and cleanup (`removeScaffold`, `restoreStore`), then `capture_video` (or a `capture_screenshot` sequence) of the core action. The test: the core action is fun with no UI and nobody online. Report what you tuned, before/after numbers, and the clip.

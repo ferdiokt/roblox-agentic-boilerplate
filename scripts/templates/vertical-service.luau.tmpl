@@ -1,0 +1,47 @@
+--!strict
+-- {{Name}}Service: server handler and data wiring for {{Name}}.
+-- The server bootstrap (src/server/init.server.luau) discovers every module in Services/ and runs
+-- init() then start(); no registration needed. Validate every remote argument on the server.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local DataService = require(script.Parent.DataService)
+local RateLimit = require(ReplicatedStorage.Shared.Kit.RateLimit)
+local RemoteHandler = require(ReplicatedStorage.Shared.Kit.RemoteHandler)
+local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local {{Name}}Logic = require(ReplicatedStorage.Shared.{{Name}}Logic)
+
+local {{Name}}Service = {}
+
+local handler = RemoteHandler.new()
+
+function {{Name}}Service.init()
+	handler:register("{{Name}}", {
+		validate = function(_player: any, ...: any): (boolean, string?)
+			local payload = ...
+			return {{Name}}Logic.validateArgs(payload)
+		end,
+		rateLimit = RateLimit.new(5, 1),
+		rateKey = function(player: any): any
+			return (player :: Player).UserId
+		end,
+		run = function(player: any, ...: any): any
+			local data = DataService.get(player :: Player)
+			if not data then
+				return false
+			end
+			local _payload = ...
+			-- TODO: apply {{Name}} server-side effect and return result
+			return true
+		end,
+	})
+end
+
+function {{Name}}Service.start()
+	DataService.onLoaded(function(_player, _data) end)
+	Remotes.event("{{Name}}").OnServerEvent:Connect(function(player, ...)
+		handler:handle("{{Name}}", player, ...)
+	end)
+end
+
+return {{Name}}Service

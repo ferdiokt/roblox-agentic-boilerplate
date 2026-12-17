@@ -9,6 +9,7 @@ type Kind = "RemoteEvent" | "UnreliableRemoteEvent" | "RemoteFunction"
 
 local DEFINITIONS: { [string]: Kind } = {
 	-- PurchaseItem = "RemoteEvent",
+	-- GENERATED REMOTES (new.mjs inserts here)
 }
 
 local FOLDER_NAME = "Remotes"
@@ -17,14 +18,26 @@ local Remotes = {}
 
 function Remotes.init()
 	assert(RunService:IsServer(), "Remotes.init runs on the server")
-	local folder = Instance.new("Folder")
-	folder.Name = FOLDER_NAME
-	for name, kind in DEFINITIONS do
-		local remote = Instance.new(kind)
-		remote.Name = name
-		remote.Parent = folder
+	local existing = ReplicatedStorage:FindFirstChild(FOLDER_NAME)
+	local isNew = false
+	local folder: Folder
+	if existing and existing:IsA("Folder") then
+		folder = existing
+	else
+		folder = Instance.new("Folder")
+		folder.Name = FOLDER_NAME
+		isNew = true
 	end
-	folder.Parent = ReplicatedStorage
+	for name, kind in DEFINITIONS do
+		if folder:FindFirstChild(name) == nil then
+			local remote = Instance.new(kind)
+			remote.Name = name
+			remote.Parent = folder
+		end
+	end
+	if isNew then
+		folder.Parent = ReplicatedStorage
+	end
 end
 
 function Remotes.get(name: string): Instance

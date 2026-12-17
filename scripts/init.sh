@@ -20,6 +20,7 @@ Usage: scripts/init.sh [options]
   --skip-tools             skip rokit install
   --skip-plugins           skip Studio plugin installs
   --skip-checks            skip format, lint, test, type and build checks
+  --clean-template         remove boilerplate-only tests, docs, reference fixtures and skill-sync workflow
   -h, --help               show this help
 EOF
 }
@@ -29,6 +30,7 @@ DATASTORE_NAME=""
 SKIP_TOOLS=0
 SKIP_PLUGINS=0
 SKIP_CHECKS=0
+CLEAN_TEMPLATE=0
 HARNESS=""
 while [ $# -gt 0 ]; do
 	case "$1" in
@@ -37,6 +39,7 @@ while [ $# -gt 0 ]; do
 		--skip-tools) SKIP_TOOLS=1; shift ;;
 		--skip-plugins) SKIP_PLUGINS=1; shift ;;
 		--skip-checks) SKIP_CHECKS=1; shift ;;
+		--clean-template) CLEAN_TEMPLATE=1; shift ;;
 		--harness) HARNESS="${2:?--harness needs a value}"; shift 2 ;;
 		-h | --help) usage; exit 0 ;;
 		*) echo "unknown option: $1" >&2; usage >&2; exit 2 ;;
@@ -166,21 +169,16 @@ fi
 git config user.email >/dev/null 2>&1 ||
 	warn 'git identity not set: git config --global user.name "You"; git config --global user.email "you@example.com"'
 
+if [ "$CLEAN_TEMPLATE" -eq 1 ]; then
+	step "Clean template-only files"
+	node scripts/clean-template.mjs
+	ok "template-only files removed"
+fi
+
 if [ "$SKIP_CHECKS" -eq 0 ]; then
 	step "Checks"
-	stylua --check src tests
-	ok "stylua --check src tests"
-	selene src
-	ok "selene src"
-	lune run test
-	ok "lune run test"
-	rojo sourcemap default.project.json -o sourcemap.json
-	luau-lsp analyze --platform roblox --defs globalTypes.d.luau --sourcemap sourcemap.json --ignore "**/ServerPackages/**" src
-	ok "luau-lsp analyze"
-	tmp="$(mktemp -d)"
-	trap 'rm -rf "$tmp"' EXIT
-	rojo build -o "$tmp/$PROJECT_ID.rbxl"
-	ok "rojo build"
+	node scripts/check.mjs
+	ok "node scripts/check.mjs"
 fi
 
 step "Done. Next:"

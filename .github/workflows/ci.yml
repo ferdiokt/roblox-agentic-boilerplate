@@ -10,21 +10,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: CompeyDev/setup-rokit@v0.2.1
-      - name: Packages
-        run: wally install
-      - name: Format
-        run: stylua --check src tests
-      - name: Lint
-        run: selene src
-      - name: Unit tests
-        run: lune run test
-      - name: Type check
-        run: |
-          lsp_version="$(sed -nE 's/.*luau-lsp@([0-9.]+).*/\1/p' rokit.toml)"
-          curl -fsSL -o globalTypes.d.luau "https://raw.githubusercontent.com/JohnnyMorganz/luau-lsp/$lsp_version/scripts/globalTypes.d.luau"
-          rojo sourcemap default.project.json -o sourcemap.json
-          luau-lsp analyze --platform roblox --defs globalTypes.d.luau --sourcemap sourcemap.json --ignore "**/ServerPackages/**" src
-      - name: Build place
-        run: rojo build -o build.rbxl
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Checks
+        run: node scripts/check.mjs
       - name: Init script (Linux)
         run: bash scripts/init.sh --skip-tools --skip-plugins
