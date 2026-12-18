@@ -1,6 +1,6 @@
 ---
 name: roblox-monetization
-description: "Use when adding, fixing or auditing Roblox purchases: passes, Developer Products, receipts, subscriptions, paid random items, policy."
+description: "ProcessReceipt idempotency, passes, paid random odds, PolicyService."
 when_to_use: "Also when a purchase prompt fails, Robux is charged but nothing arrives, a pass perk needs a rejoin, free trial abuse, odds disclosure, PolicyService, regional prices, refunds, Robux transfers, Creator Rewards, or like/favourite/group rewards."
 last_reviewed: 2026-11-29
 sources:

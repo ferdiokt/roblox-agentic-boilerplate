@@ -1,6 +1,6 @@
 ---
 name: sound-craft
-description: The craft of game audio for Roblox games, platform-independent. Adaptive music (vertical layering, horizontal re-sequencing, hybrids, fear emitters, stingers), SFX layering and variation, distance versions, footsteps by surface, audio as information (threat tells, confirmations, state barks, relevance), the mix priority, ducking, voice limits and loudness, ambience beds and one-shots, silence as a tool, UI sounds derived from the setting, and genre notes for horror, thriller, heist and arena games. Use while writing SOUND-PLAN.md, choosing or designing any sound, and mixing. Extends de-ai-feel; load both.
+description: "Adaptive music layers, SFX variation, surface footsteps, spatial ducking."
 ---
 
 # Sound: craft

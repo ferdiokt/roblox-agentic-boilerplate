@@ -1,6 +1,6 @@
 ---
 name: testing-first-time-player
-description: How to run blind first-time-player tests on a Roblox game with fresh agents that can only see screenshots and send input. Includes the restricted agent definition, the exact prompt, calibration, what to measure (time to understand the goal, first core action, first reward, confusion, stuck points, would-quit moment), and how to turn results into fixes. Use in Phase 10 of every milestone test run and before every publish.
+description: "Blind 3-agent first-time-player protocol, timings, stuck points."
 ---
 
 # First-time-player test

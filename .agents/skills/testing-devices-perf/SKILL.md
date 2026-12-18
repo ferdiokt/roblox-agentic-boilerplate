@@ -1,6 +1,6 @@
 ---
 name: testing-devices-perf
-description: Device, network and performance testing for a Roblox game. Covers the device matrix (phone, tablet, console, smallest screen, portrait), measuring UI in code instead of eyeballing it, network profiles for lag, jitter and packet loss, performance budgets, leak checks, and which numbers can and can't be trusted from Studio. Use in Phases 7, 8 and 9 of a test run, after any UI change, and before every publish.
+description: "Device matrix, code UI bounds check, network lag, perf leak checks."
 ---
 
 # Devices, lag and performance

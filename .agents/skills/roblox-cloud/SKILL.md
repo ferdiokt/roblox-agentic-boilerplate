@@ -1,6 +1,6 @@
 ---
 name: roblox-cloud
-description: "Use when building, fixing or auditing Roblox Open Cloud calls outside Studio: API keys, OAuth 2.0, webhooks, HttpService, secrets, place publishing."
+description: "Open Cloud API keys, OAuth 2.0, webhooks, secrets, place publishing."
 when_to_use: "Also when an API key stops working, 401/403 or 'scope not authorized', 429 rate limits, OAuth refresh fails, webhook signature mismatch or deliveries stop, GetSecret errors, publishing by API, refund webhooks, or reviewing key permissions."
 last_reviewed: 2026-11-29
 sources:

@@ -1,6 +1,6 @@
 ---
 name: character-design-visual
-description: "How to visually design Roblox characters that are striking, readable on a phone, and not AI-looking: silhouette, shape language, proportion, read order, colour and value, costume, the AI-look tells to avoid, and runnable Studio checks (silhouette, distance, grayscale, lineup) with Luau. Use when designing, iterating on, or checking how any character, NPC, or monster looks."
+description: "Character silhouette, shape language, value contrast, Studio checks."
 ---
 
 # Character design: visual

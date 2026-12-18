@@ -1,6 +1,6 @@
 ---
 name: roblox-architecture
-description: "Use when fixing or reviewing where Roblox code runs and loads: RunContext, script containers, startup order, require, Actors, packages, teleports."
+description: "RunContext, script containers, boot order, require scope, teleports."
 when_to_use: "Also when a script never runs or runs twice, client code starts before things exist, a module's state isn't shared, require hangs, a join handler misses players, boot dies silently, packages don't update, or teleports, reserved or VIP servers misroute."
 last_reviewed: 2026-11-29
 sources:

@@ -1,6 +1,6 @@
 ---
 name: de-ai-audit
-description: Full audit of a Roblox game for anything that looks, reads, or feels AI-generated. A fresh reviewer gathers evidence, scores eight areas, and writes a ranked fix plan; the build thread fixes and re-audits. Use at the end of every milestone, before showing the user, or to check an existing or live game.
+description: "Score eight game areas for AI tells; produce ranked fix plan."
 ---
 
 # De-AI audit

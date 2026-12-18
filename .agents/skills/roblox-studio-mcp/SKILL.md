@@ -1,6 +1,6 @@
 ---
 name: roblox-studio-mcp
-description: "Use when inspecting, running, playtesting, profiling or screenshotting the game in Roblox Studio through the robloxstudio MCP server (chrrxs/robloxstudio-mcp): solo and multiplayer playtests, live server/client eval, logs, device and network simulation, Creator Store assets, monetization and experience settings. Also translates tool names other skills use for Roblox's built-in Studio MCP (start_stop_play, open_cloud_invoke, script_grep, list_roblox_studios, rbx-* skills)."
+description: "chrrxs/robloxstudio-mcp tool map, playtest loop, Studio etiquette."
 ---
 
 # Roblox Studio MCP (chrrxs/robloxstudio-mcp)

@@ -1,6 +1,6 @@
 ---
 name: game-design-audit
-description: Design audit of an existing, playable game. Asks whether it is fun, deep and worth returning to. A fresh reviewer that never built or edits the game scores each must-have of the game's category 0-2 from real playtest evidence, then names the top 5 changes for fun and retention; the build thread fixes and a new reviewer re-checks. Use at each stopping point of a game in progress, or when a game feels flat or players do not return.
+description: "Playtest-backed audit scoring category must-haves into DESIGN-REPORT.md."
 ---
 
 # Game design audit (existing games)

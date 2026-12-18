@@ -1,6 +1,6 @@
 ---
 name: roblox-input
-description: "Use when building, fixing or reviewing Roblox input: touch, gamepad, keyboard/mouse, action buttons, key binds, Input Action System."
+description: "Touch, gamepad, keyboard/mouse bindings, Input Action System."
 when_to_use: "Also when a button fires by accident, controls don't work on mobile or console, a controller gets stuck in a menu, a prompt shows the wrong key, the cursor is trapped in a menu, a key bind conflicts with Roblox, or SurfaceGui buttons don't click."
 last_reviewed: 2026-11-28
 sources:

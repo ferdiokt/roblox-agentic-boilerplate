@@ -26,7 +26,7 @@ const ids = (profile) => buildSteps({ profile, root: ".", testFiles: [] }).map((
 const step = (id) => buildSteps({ profile: "full", root: ".", testFiles: [] }).find((s) => s.id === id);
 
 test("quick profile ids", () => {
-	assert.deepEqual(ids("quick"), ["format", "lint", "lune", "invariants"]);
+	assert.deepEqual(ids("quick"), ["format", "lint", "lune", "invariants", "schemas"]);
 });
 test("full profile ids", () => {
 	assert.deepEqual(ids("full"), [
@@ -34,14 +34,25 @@ test("full profile ids", () => {
 		"lint",
 		"lune",
 		"invariants",
+		"schemas",
+		"docs",
 		"script-tests",
 		"skill-index",
 		"repo-map",
+		"harness",
 		"install",
 		"types",
 		"typecheck",
 		"build",
 	]);
+});
+test("harness step skips when .harness.json is absent and runs when present", () => {
+	const root = tmp();
+	const missing = buildSteps({ profile: "full", root, testFiles: [] }).find((s) => s.id === "harness");
+	assert.match(missing.skipReason, /no \.harness\.json/);
+	fs.writeFileSync(path.join(root, ".harness.json"), "{}\n");
+	const present = buildSteps({ profile: "full", root, testFiles: [] }).find((s) => s.id === "harness");
+	assert.equal(present.skipReason, null);
 });
 test("typecheck needs install and types", () => {
 	assert.ok(step("typecheck").needs.includes("install"));

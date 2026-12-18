@@ -1,6 +1,6 @@
 ---
 name: live-ops-updates
-description: "How to keep a live Roblox game improving and coming back to life: update cadence and patch notes that players read, Experience Events, update announcements and experience notifications (with their caps and dark-pattern bans), the chapter-release playbook for story games, configs and experiments (with the thresholds that make them worth running), bug intake, handling negative feedback, and ROADMAP.md. Use when planning any update, event, chapter, config change, experiment, announcement or community reply. Loaded from the live-ops router."
+description: "Update cadence, patch notes, live events, experiments, ROADMAP.md."
 ---
 
 # Live ops: updates, events and community

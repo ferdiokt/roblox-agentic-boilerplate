@@ -1,6 +1,6 @@
 ---
 name: game-design-pitch
-description: Generates 3-5 new game ideas from categories that fit the studio's rules, each with a unique verb, premise, 3-act arc with a twist found through the mechanic, a concrete 30-second moment, why it works solo, how it keeps going and hours to build. Checks every idea against existing games and pitches and drops collisions. Use when asked for new game ideas or a new round of pitches.
+description: "Generate 3-5 collision-checked game pitches with twist and scope."
 ---
 
 # Game design pitch

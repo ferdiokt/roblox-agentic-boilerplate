@@ -1,6 +1,6 @@
 ---
 name: live-ops
-description: "Start here for running a Roblox game after it is built: tracking set up before launch, the launch window, and the weekly loop after launch. Explains the approval rule (nothing live changes without the user's OK), the platform policy facts that block updates, the three phases, and which sub-skill to load: live-ops-analytics (instrumentation, funnels, Home recommendation signals, benchmarks, WEEKLY-REPORT.md) or live-ops-updates (cadence, patch notes, events, notifications, chapter releases, configs and experiments, community, ROADMAP.md). Use before launch, at launch, and every week a game is live."
+description: "Live post-launch phase gates, tracking rules, and update policy."
 ---
 
 # Live ops (start here)

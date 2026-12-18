@@ -1,6 +1,6 @@
 ---
 name: roblox-analytics
-description: "Use when adding, fixing or auditing Roblox AnalyticsService events: economy, funnels, Journeys, custom events, custom fields, limits."
+description: "AnalyticsService funnels, Journeys, custom events, fields, and caps."
 when_to_use: "Also when an event never shows in the dashboard, numbers don't match, a funnel shows zero or 100%, a custom field shows \"Other\", Journeys is empty, events fire from the client or Studio, or a shop/onboarding flow needs instrumenting."
 last_reviewed: 2026-11-29
 sources:

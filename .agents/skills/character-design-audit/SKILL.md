@@ -1,6 +1,6 @@
 ---
 name: character-design-audit
-description: "Audit a Roblox game's character cast. A fresh reviewer subagent that never edits scores every character against the character-design rules, runs a blind silhouette lineup and the cross-game distinctness check (palette script plus fingerprint comparison), and writes CHARACTER-REPORT.md with a 5-line summary and a ranked fix plan. Use after building or changing a cast, at the end of a milestone, before showing characters to the user, or at an existing game's next stopping point."
+description: "Audit cast: silhouette lineup, palette check, CHARACTER-REPORT.md."
 ---
 
 # Character design: audit

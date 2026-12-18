@@ -17,7 +17,17 @@
       "ref": "5bbd60e7024ae0f4c90d4f75df340beba7d4da83",
       "license": "MIT",
       "skillDirs": ["skills/*"],
-      "why": "Craft and process backbone: idea -> brief -> characters -> levels -> sound -> economy -> testing -> publish -> marketing -> live ops, with human approval gates. Written for chrrxs/robloxstudio-mcp."
+      "exclude": [
+        "developer-habits",
+        "roblox-game-creation",
+        "sound-roblox",
+        "level-design-roblox",
+        "live-ops-analytics",
+        "publish-store-page",
+        "publish-launch",
+        "testing"
+      ],
+      "why": "Craft and process backbone minus overlapping/conflicting docs replaced by AGENT-RULES.md, studio-profile.md, pipeline.mjs, and roblox-brain engine skills."
     },
     {
       "id": "rodesigner-roblox-skills",
@@ -28,17 +38,11 @@
       "include": [
         "roblox-market-research",
         "roblox-launch-benchmarks",
-        "roblox-ui-layout",
-        "roblox-ui-mobile",
         "roblox-ui-typography",
         "roblox-fun-effects",
-        "roblox-combat-tools",
-        "roblox-match-flow",
-        "roblox-store-art-pack",
-        "roblox-blender-export",
-        "roblox-release-automation"
+        "roblox-blender-export"
       ],
-      "why": "Picked for what the other two lack: live market research, measured launch benchmarks, phone-first UI layout, combat and match flow, store art, Blender export, release automation. Its pipeline, intake, engine, audio, data and built-in-MCP skills are skipped: they duplicate or contradict the packs above."
+      "why": "Picked strictly for non-overlapping craft/research gaps (market research, benchmarks, typography, fun-effects, Blender export). Bloated/redundant packs (ui-mobile 407KB, ui-layout 74KB, store-art-pack 55KB, release-automation 30KB, combat-tools 23KB, match-flow 19KB) excluded."
     }
   ]
 }

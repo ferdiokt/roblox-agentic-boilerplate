@@ -5,7 +5,7 @@
 A starter project for making Roblox games with a team of AI agents, in the coding agent you already use: [Claude Code](https://code.claude.com), [Codex](https://developers.openai.com/codex), [Cursor](https://cursor.com), [Antigravity](https://antigravity.google), [omp](https://github.com/can1357/oh-my-pi) or [OpenCode](https://opencode.ai). You describe a game, and the agents carry it from pitch to design, code, playtests and a release checklist. You review it three times along the way.
 
 - **11 specialist agents**: designer, architect, gameplay and UI engineers, world builder, feel designer, code reviewer, QA, a blind playtester, release manager and live-ops analyst. Each runs on the model you choose. They are defined once in `team/` and generated for each coding agent.
-- **78 Roblox skills**: 75 from three community skill packs plus 3 written here, in the shared `.agents/skills/` format. Each agent is told which skills its job needs.
+- **64 curated Roblox skills**: 61 pruned skills from three community packs plus 3 authored here, with slim trigger descriptions (`skills.overrides.json`) in the shared `.agents/skills/` format. Each agent receives only the skills its role needs.
 - **Real Studio testing** through [robloxstudio-mcp](https://github.com/chrrxs/robloxstudio-mcp): solo and multiplayer playtests, live server and client inspection, screenshots, device and network simulation, profiling.
 - **A Rojo code base** ready for agents: services and controllers, one list of remotes, session-locked saves with ProfileStore, Studio-only test hooks, a DataStore switch so playtests never touch real player data, unit tests and a strict type check in CI.
 - **Human approval** before anything that costs money or goes public.
@@ -35,7 +35,7 @@ flowchart LR
 | **H2 First playable** | the core loop working solo, a clip, and reports from three blind first-time playtesters | keep going, or what to change |
 | **H3 Release** | the test report, store page, price list and a numbered list of outward actions | which actions to take, by number. Anything you don't name stays undone. |
 
-Between checkpoints, reviewer agents that didn't build the work make the calls, using the skills' own pass criteria. Every call is logged in `design/<game>/DECISIONS.md`. The producer stops early only when a change would alter the core game, when it needs you in person (Studio disconnected, a login, an API key, a licence doubt), or when something costs money or would be published.
+Between checkpoints, reviewer agents that didn't build the work make the calls, using the skills' own pass criteria. Every call is logged in `.orchestration/<game>/DECISIONS.md`. The producer stops early only when a change would alter the core game, when it needs you in person (Studio disconnected, a login, an API key, a licence doubt), or when something costs money or would be published.
 
 Agents never publish, change visibility, create products or prices, upload assets, spend Robux or post anywhere without your yes for that specific action.
 
@@ -99,7 +99,7 @@ You can run it again safely. Leave out the project id to use the folder name. `-
 
 > I'm making a Roblox game: **players run a tiny food truck on a moving train; each stop has customers with different tastes**. Follow AGENTS.md. Write the design brief in `design/food-train/` and give it a verdict.
 
-To resume later: *"What stage are we at and what's next?"* The producer keeps `design/<game>/STATUS.md` current, so any session, in any of the supported tools, can pick up where the last one stopped.
+To resume later: *"What stage are we at and what's next?"* The producer keeps `.orchestration/<game>/STATUS.md` current, so any session, in any of the supported tools, can pick up where the last one stopped.
 
 ## Supported coding agents
 
@@ -149,12 +149,12 @@ The skills are pinned to exact commits in `skills.manifest.json` and copied into
 
 | Source | Skills | Used for |
 |---|---|---|
-| [TabooHarmony/roblox-brain](https://github.com/TabooHarmony/roblox-brain) | 22 | engine facts and traps: Luau, networking, security, saves, performance, UI, input, tooling, Open Cloud, publishing |
-| [PieLord757/roblox-game-development](https://github.com/PieLord757/roblox-game-development) | 42 | the craft of each stage: game design, characters, levels, sound, economy, testing, publishing, marketing, live ops, and avoiding an "AI-made" look |
-| [RoDesignerAI/roblox-skills](https://github.com/RoDesignerAI/roblox-skills) | 11 | market research, launch benchmarks, phone UI layout and fonts, fun effects, combat, rounds and lobbies, store art, Blender export, release automation |
-| this repo | 3 | `roblox-studio-mcp`: how to use robloxstudio-mcp here, with a translation table for skills written for Roblox's built-in Studio MCP. `verify-game`: prove a mechanic by driving the real game, and the per-game feature map. `measured-tuning`: baseline, one change at a time, explain the number |
+| [TabooHarmony/roblox-brain](https://github.com/TabooHarmony/roblox-game-brain) | 22 | engine facts and traps: Luau, networking, security, saves, performance, UI, input, tooling, Open Cloud, publishing |
+| [PieLord757/roblox-game-development](https://github.com/PieLord757/roblox-game-development) | 34 | the craft of each stage: game design, characters, levels, sound, economy, testing, publishing, marketing, live ops, and avoiding an "AI-made" look |
+| [RoDesignerAI/roblox-skills](https://github.com/RoDesignerAI/roblox-skills) | 5 | market research, launch benchmarks, UI typography, fun effects, Blender export |
+| this repo | 3 | `roblox-studio-mcp`, `verify-game`, `measured-tuning` |
 
-The roblox-brain `roblox-studio-mcp` skill is left out because it covers Roblox's built-in MCP, which this project doesn't use.
+Redundant or conflicting vendored skills are excluded in `skills.manifest.json`, and `scripts/sync-skills.mjs` automatically applies `skills.overrides.json` so skill trigger descriptions stay within the token budget.
 
 - `node scripts/sync-skills.mjs` reinstalls the pinned versions.
 - `node scripts/sync-skills.mjs --update` moves every pack to its latest commit; review the diff before committing.
@@ -179,26 +179,32 @@ src/
   client/            StarterPlayerScripts.Client: bootstrap, Controllers/, Kit/
   shared/            ReplicatedStorage.Shared: Remotes, GameConfig, Kit/
 tests/               unit tests (*.spec.luau), run by Lune (.lune/test.luau)
-design/<game>/       design docs, plans, decisions, test reports, and the pipeline ledger (state.json, STATUS.md)
+design/<game>/       durable design specs, plans, feature maps, RELEASE.md, ROADMAP.md
+.orchestration/      gitignored runtime pipeline state (state.json, STATUS.md, DECISIONS.md, tests/, handoffs/, release-actions.json)
+schemas/             JSON schemas for pipeline state, QA gates, release actions, team config, and slice handoffs
 .context/            slice context packs written by scripts/context.mjs (gitignored)
 REPO-MAP.md          compact map of services, controllers, remotes, Kit and DevHooks (gitignored)
 assets/              .rbxm exports of the map and models
 scripts/
   init.ps1 / init.sh setup
   harness.mjs        generates each coding agent's files from team/
-  sync-skills.mjs    installs the pinned skills
+  sync-skills.mjs    installs the pinned skills and applies skills.overrides.json
   skill-index.mjs    writes and checks .agents/skills/INDEX.md
   check.mjs          the project checks (--quick or full; --compact or --json)
   invariants.mjs     static architecture invariant check (strict, legacy globals, remote/DataStore boundaries)
+  validate-handoffs.mjs validates JSON schemas and orchestration handoffs
+  check-docs.mjs     anti-bloat doc check (unlinked docs/skills, tracked plans/screenshots, desc budget)
+  measure-context.mjs reports per-file and per-role context token budgets
   repo-map.mjs       writes compact REPO-MAP.md from src/ (gitignored)
   new.mjs            generators: service, controller, remote, spec, feature, slice, vertical
-  pipeline.mjs       the pipeline ledger (dispatch, check-scope, overlap-safe slices) for design/<game>/
+  pipeline.mjs       the pipeline ledger (dispatch, check-scope, overlap-safe slices) in .orchestration/<game>/
   context.mjs        slice context packs (with scoped --agent skills)
   release.mjs        read-only release preflight (--strict for JSON gate files)
   clean-template.mjs strips boilerplate-only files for spawned game repos
-AGENTS.md            the producer's instructions: team, pipeline, checkpoints, rules
-AGENT-RULES.md       the short rules every worker agent reads
-studio-profile.md    your studio's rules, plus how tests swap the DataStore and use the dev hooks
+AGENTS.md            the producer router: team, pipeline, checkpoints, rules
+AGENT-RULES.md       the short worker router every specialist reads
+studio-profile.md    your studio's rules, Studio-only state, DataStore swap, and DevHooks
+skills.overrides.json slim trigger description overrides and byte budget for all surviving skills
 ```
 
 **Code lives in `src/` and git; the map lives in the place.** Rojo syncs code into Studio, and agents never edit synced scripts through the MCP. Maps, models and other Studio-built content stay in the place file; the world builder exports them to `assets/` at milestones.
@@ -224,13 +230,13 @@ studio-profile.md    your studio's rules, plus how tests swap the DataStore and 
 - `slice <game> <slug>` or `slice <slug> --game <game>`: appends the next numbered `### Slice N` to `design/<game>/TECH-PLAN.md`.
 - `vertical <Name> [--game <game>]`: wires `src/shared/<Name>Logic.luau`, `tests/<Name>Logic.spec.luau`, `Remotes.luau` entry, `src/server/Services/<Name>Service.luau` (with `RemoteHandler` + `DataService`), `src/client/Controllers/<Name>Controller.luau`, and (with `--game`) its feature file and `TECH-PLAN.md` slice.
 
-**Pipeline ledger:** `design/<game>/state.json` holds the stage, checkpoint and slices; `node scripts/pipeline.mjs` (`init`, `add-slice`, `dispatch`, `start`, `check-scope`, `move`, `block`, `set`, `next`, `status`) changes it and regenerates `STATUS.md`, so never edit `STATUS.md` by hand. `dispatch` atomically checks file overlap, starts the slice, and writes its context pack; `check-scope` verifies `git status` stays within the slice's `Files:`.
+**Pipeline ledger:** `.orchestration/<game>/state.json` holds the stage, checkpoint and slices; `node scripts/pipeline.mjs` (`init`, `add-slice`, `dispatch`, `start`, `check-scope`, `move`, `block`, `set`, `next`, `status`) changes it and regenerates `.orchestration/<game>/STATUS.md`, so never edit `STATUS.md` by hand. `dispatch` atomically checks file overlap, starts the slice, and writes its context pack; `check-scope` verifies `git status` stays within the slice's `Files:`.
 
 **Context packs:** `node scripts/context.mjs <game> <slice> [--agent <name>]` writes `.context/<game>/<slice>.md` from `TECH-PLAN.md` with a scoped `## Skills` list (with `L<start>-L<end>` section ranges for large skills), the compact `## Repo map`, and recent decisions, so a dispatch passes a path instead of pasted plan text.
 
-**Release preflight:** `node scripts/release.mjs preflight <game> [--strict]` checks `state.json`, `default.project.json` placeholder `ProjectId`, `gate.json` (or `TEST-REPORT.md` fallback), and `release-actions.json` (or `RELEASE.md` fallback) and reports what blocks H3. Pass `--strict` to require structured JSON gates. It changes nothing.
+**Release preflight:** `node scripts/release.mjs preflight <game> [--strict]` checks `.orchestration/<game>/state.json`, `default.project.json` placeholder `ProjectId`, `gate.json` (or `TEST-REPORT.md` fallback), and `release-actions.json` (or `RELEASE.md` fallback) and reports what blocks H3. Pass `--strict` to require structured JSON gates. It changes nothing.
 
-**Checks:** `node scripts/check.mjs --quick [--compact|--json]` runs format, lint, Lune tests, and static architecture invariants (`scripts/invariants.mjs`); `node scripts/check.mjs` adds the Node script tests, the skill-index check, `REPO-MAP.md` generation, stale installs, `globalTypes.d.luau`, the strict type check and `rojo build`. Agents run quick while iterating and the full check before finishing. CI runs the full one on every push.
+**Checks:** `node scripts/check.mjs --quick [--compact|--json]` runs format, lint, Lune tests, static architecture invariants (`scripts/invariants.mjs`), and schema validation (`scripts/validate-handoffs.mjs`); `node scripts/check.mjs` adds doc hygiene (`scripts/check-docs.mjs`), Node script tests, skill-index check, `REPO-MAP.md` generation, `harness --check`, stale installs, `globalTypes.d.luau`, strict type check (`luau-lsp`) and `rojo build`. Agents run quick while iterating and the full check before finishing. CI runs the full check plus `harness --check` on every push and PR.
 
 ## Customizing
 

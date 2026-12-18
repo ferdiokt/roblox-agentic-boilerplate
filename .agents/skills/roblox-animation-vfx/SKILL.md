@@ -1,6 +1,6 @@
 ---
 name: roblox-animation-vfx
-description: "Use when building, fixing or reviewing Roblox animation playback and effects: Animator, priority, graphs, particles, trails, Highlight."
+description: "Animator priority, Animation Graphs, particles, trails, Highlight."
 when_to_use: "Also when an animation won't play, replicate or blend, NPCs animate choppy, an effect is invisible, too weak, laggy or never cleans up, particles thin out on phones, a trail streaks after teleport, Highlights stop showing, or fading a character leaves face parts visible."
 last_reviewed: 2026-11-29
 sources:

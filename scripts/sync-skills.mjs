@@ -9,6 +9,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, 
 import { tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { renderIndex } from "./lib/skill-index.mjs";
+import { applySkillOverrides } from "./lib/skill-slim.mjs";
 
 const root = resolve(import.meta.dirname, "..");
 const manifestPath = join(root, "skills.manifest.json");
@@ -87,9 +88,10 @@ try {
 	}
 	writeFileSync(ownedPath, `${JSON.stringify(Object.fromEntries(Object.entries(owned).sort()), null, "\t")}\n`);
 	if (update) writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
+	const slimmed = applySkillOverrides(root);
 	writeFileSync(join(target, "INDEX.md"), renderIndex(target));
 	const authored = readdirSync(target).filter(n => statSync(join(target, n)).isDirectory() && !owned[n]);
-	console.log(`${Object.keys(owned).length} vendored skills; authored here: ${authored.join(", ") || "none"}`);
+	console.log(`${Object.keys(owned).length} vendored skills (${slimmed.updated.length} slimmed); authored here: ${authored.join(", ") || "none"}`);
 } finally {
 	rmSync(work, { recursive: true, force: true });
 }

@@ -1,25 +1,12 @@
-# Worker rules
+# Worker router
 
-Short rules for every specialist. The producer's pipeline is in `AGENTS.md`; you don't need it.
+Producer pipeline rules live in `AGENTS.md`. Read `studio-profile.md` (stricter rule wins) and the context pack passed by the producer.
 
-- Read `studio-profile.md`; the stricter rule wins.
-- Code lives in `src/` and git.
-- Never edit Rojo-managed scripts through Studio MCP.
-- Every new module uses `--!strict`.
-- Validate every remote argument on the server.
-- Valuable state is server-authoritative.
-- Quick check: `node scripts/check.mjs --quick --compact` (format, lint, Lune tests, architecture invariants).
-- Full check before finishing: `node scripts/check.mjs --compact`.
-- Feature file updates in the same change.
-- Studio work follows `verify-game` and `TestTools` (batch live assertions in one call via `TestTools.runChecks`).
-- Fresh `_test<unix>` store per Play; never touch live data.
-- Stop your sessions, clean scaffolds and restore the store.
-- Skills: load only the skills listed under `## Skills` in the context pack (use any listed `L<start>-L<end>` section ranges to avoid reading whole large files); if none are listed, look up the rows you need in `.agents/skills/INDEX.md` (don't read the whole index).
-- Read whole skills under 15 KB (or when most sections apply); otherwise read only the listed line ranges first.
-- Say which skills you loaded.
-- Read the context pack path passed by the producer (it embeds a compact `## Repo map` of existing services, controllers, remotes, Kit modules, and DevHooks).
-- Do not open whole design docs unless needed.
-- Never publish, upload, price or spend without explicit yes.
-- Report in 15 lines or fewer unless a report file is named.
-- Include changed files, playtests, log errors and unverified items.
-- Scaffold with `node scripts/new.mjs <service|controller|remote|spec|feature|slice|vertical> ...`, not by hand.
+- **Code ownership**: write Luau in `src/` and specs in `tests/`. Never edit Rojo-managed scripts through Studio MCP.
+- **Required helpers**: use `src/shared/Remotes.luau` (`Remotes`), `src/shared/Kit/{RemoteHandler,Validate,RateLimit,Clock,Migration,Ledger,Inventory,ReceiptLedger,Rng,RoundState}.luau`, `src/server/Services/DataService.luau` (`DataService`), and `src/server/DevHooks.luau` (`DevHooks`). Enforced statically by `node scripts/invariants.mjs`.
+- **Scaffold**: `node scripts/new.mjs <service|controller|remote|spec|feature|slice|vertical> ...`
+- **Verification**: run `node scripts/check.mjs --quick --compact` while iterating and `node scripts/check.mjs --compact` before finishing (`lune run test` runs `tests/*.spec.luau`).
+- **Studio runs**: follow `verify-game` and `studio-profile.md` (`TestTools.status()`, `swapStore()`, live `DataService.getStoreName()` check, `runChecks()`, `removeScaffold()`, `restoreStore()`). Never Play on the live DataStore.
+- **Skills**: load only skills listed under `## Skills` in your context pack (or role prompt if no pack). Use `INDEX.md` `L<start>-L<end>` ranges when a skill exceeds 15 KB. State loaded skills.
+- **Handoffs**: update `design/<game>/features/` in the same change and write `.orchestration/<game>/handoffs/<slice>-<role>.json` matching `schemas/slice-handoff.schema.json`. Validate with `node scripts/validate-handoffs.mjs`.
+- **Outward boundary**: never publish, upload, price, or spend without explicit user approval. Report concise results (<=15 lines) with changed files, checks/playtests, log errors, and unverified items.

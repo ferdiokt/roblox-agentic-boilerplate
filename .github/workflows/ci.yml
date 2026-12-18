@@ -17,3 +17,5 @@ jobs:
         run: node scripts/check.mjs
       - name: Init script (Linux)
         run: bash scripts/init.sh --skip-tools --skip-plugins
+      - name: Harness drift check
+        run: node scripts/harness.mjs --check

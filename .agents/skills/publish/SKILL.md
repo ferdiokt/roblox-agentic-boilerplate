@@ -1,6 +1,6 @@
 ---
 name: publish
-description: "Start here for publishing any Roblox game or changing its store page. The first rule: nothing is published, made public or changed on the live page without the user's explicit OK. Explains the publishing order (publish private, test, get the user's OK, go public), the 2026 platform facts that block publishing (age-checked creator account, 16+ tier, maturity labels, R15 Only), and which sub-skill to load: publish-store-page (title, hook, description, icon, thumbnails, A/B tests, localization), publish-compliance (maturity questionnaire, labels, age tiers, moderation risks, avatar setting) or publish-launch (soft launch, timing, Standout Games, day 0 to 7 watch list). Produces STORE-PAGE.md from STORE-PAGE-TEMPLATE.md. Use before any publish, any visibility change, and any store-page edit."
+description: "Publishing gate, staged soft launch, and STORE-PAGE.md workflow."
 ---
 
 # Publish (start here)

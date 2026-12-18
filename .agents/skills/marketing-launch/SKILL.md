@@ -1,6 +1,6 @@
 ---
 name: marketing-launch
-description: "How to launch and grow a Roblox game: the launch-day plan and timeline, creator outreach and deal norms with disclosure, Roblox Ads Manager and sponsored ads (prices unverified, so measure cost per play), the ad plan and suggested test budget, cross-promotion between your own games, Community (group), Discord and Reddit announcements, what works for players 16+, the hard rules, and LAUNCH-KIT-TEMPLATE.md. Use when planning a launch, a chapter release push, creator outreach or any ad spend. Loaded from the marketing router."
+description: "Launch-day plan, creator outreach disclosure, Ads Manager, LAUNCH-KIT."
 ---
 
 # Marketing: launch, creators, ads and community

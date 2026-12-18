@@ -1,6 +1,6 @@
 ---
 name: roblox-debugging
-description: "Use when finding or fixing a Roblox bug or a failing test: live-only bugs, logs, debugger, Studio vs live gaps, unit tests, CI test runs."
+description: "Live-only bug isolation, Output logs, debugger, Studio-vs-live gaps."
 when_to_use: "Also when it works in Studio but not live, can't reproduce, only on mobile, only with friends, intermittent or flaky, an error only on live servers, a fix that didn't stick, a test fails or passes wrongly, TestService, Jest, TestEZ or Lune tests, or proving a bug is fixed."
 last_reviewed: 2026-11-29
 sources:

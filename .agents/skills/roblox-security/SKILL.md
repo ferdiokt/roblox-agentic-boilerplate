@@ -1,6 +1,6 @@
 ---
 name: roblox-security
-description: "Use when auditing or hardening a Roblox game against exploits: duplication, economy, purchases, admin, leaks, bans, device trust."
+description: "Anti-dupe trades, client physics exploits, Ban API, DeviceTrustLevel."
 when_to_use: "Also for security reviews, cheaters or exploiters, duplicated items or currency, rollback exploits, free purchases, admin commands abused, players reaching locked places, leaked unreleased content, banning, false positives, and pre-release audits."
 last_reviewed: 2026-11-29
 sources:

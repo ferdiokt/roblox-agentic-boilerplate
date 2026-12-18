@@ -1,6 +1,6 @@
 ---
 name: roblox-publish-checklist
-description: "Use before publishing, updating or restarting a live Roblox game: publish vs save, places, server restarts, uploads, release gates."
+description: "Pre-publish release gates, server restarts, place access, rollbacks."
 when_to_use: "Also when an update isn't live, players still see the old version, a fix works in Studio but not live, images or icons are blank on live servers, a subplace can't be joined, choosing restart options, release blocked by age or rating, or asked to ship or check a build is ready."
 last_reviewed: 2026-11-29
 sources:

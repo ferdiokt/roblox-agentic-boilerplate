@@ -1,6 +1,6 @@
 ---
 name: roblox-tooling
-description: "Use when setting up, fixing or reviewing Roblox tooling: Rojo, asset uploads, Wally/pesde, Rokit, Selene, StyLua, Lune, luau-lsp, CI."
+description: "Rojo, Wally, Rokit, Selene, StyLua, Lune, luau-lsp, CI setup."
 when_to_use: "Also when Studio doesn't show file changes, Rojo won't reconnect, meshes sync as grey boxes, uploads duplicate, packages won't resolve, lint or format gates fail on untouched files, CI publishes fail, or a team keeps overwriting each other."
 last_reviewed: 2026-11-28
 sources:

@@ -1,6 +1,6 @@
 ---
 name: character-design
-description: "Start here for any character, NPC, enemy, monster, or player-avatar work in a Roblox game. Gives the rules and the 13-step process for designing characters that are memorable, readable on a phone, and distinct from the studio's other games, and says which character-design sub-skill to load (visual, story, roblox, audit). Use before designing, building, re-skinning, or reviewing any character, and before deciding whether a game uses the player's own avatar."
+description: "Character routing, 13-step cast craft, avatar vs custom decision."
 ---
 
 # Character design (start here)

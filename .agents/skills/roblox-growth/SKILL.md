@@ -1,6 +1,6 @@
 ---
 name: roblox-growth
-description: "Use when diagnosing or fixing Roblox growth: Home recommendations, dashboard stats, Kids & Select gate, experiments, ads, thumbnails, LiveOps."
+description: "Home recommendation signals, Kids/Select gate, thumbnails, experiments."
 when_to_use: "Also when CCU, D1/D7, playtime or Home impressions drop, a game is stuck at 16+, ad CPP or CTR looks wrong, a thumbnail test is unclear, planning an update, event or A/B test, or auditing why a game isn't growing."
 last_reviewed: 2026-11-28
 sources:

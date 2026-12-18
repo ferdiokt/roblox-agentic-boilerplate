@@ -1,6 +1,6 @@
 ---
 name: roblox-npc-ai
-description: "Use when building, fixing or reviewing Roblox NPCs, bots or enemies: PathfindingService, Humanoid movement, ownership, many-NPC cost."
+description: "PathfindingService, Humanoid AI, network ownership, many-NPC budgets."
 when_to_use: "Also when NPCs get stuck, stop mid-path, walk through walls or doors, take odd routes, jitter or teleport near players, paths fail on long or tall maps, client paths miss objects, or many NPCs lag the server."
 last_reviewed: 2026-11-29
 sources:

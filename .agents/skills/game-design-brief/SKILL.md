@@ -1,6 +1,6 @@
 ---
 name: game-design-brief
-description: Writes GAME-DESIGN.md for a new game (category, must-haves, core loop, first-10-seconds hook, return engine, target numbers) and gives the idea a verdict of strong, needs work or weak. A weak verdict stops the build until the user decides. Use before building any new game or any newly approved pitch.
+description: "Author GAME-DESIGN.md: loop, 10s hook, return engine, target metrics."
 ---
 
 # Game design brief (new games)

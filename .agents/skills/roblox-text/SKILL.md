@@ -1,6 +1,6 @@
 ---
 name: roblox-text
-description: "Use when adding, fixing or reviewing player-facing text: TextChatService chat, text filtering, player-written text, and translation."
+description: "TextChatService filtering, player-written strings, RichText safety, i18n."
 when_to_use: "Also when text shows ####, chat messages don't arrive, some players can't chat, signs, pet names or a feedback box need filtering, chat commands misfire, text isn't translated, translations overflow UI, or player names get translated."
 last_reviewed: 2026-11-29
 sources:

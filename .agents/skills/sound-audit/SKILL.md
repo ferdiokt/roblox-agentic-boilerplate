@@ -1,6 +1,6 @@
 ---
 name: sound-audit
-description: Audit a Roblox game's audio. The build thread gathers evidence (event coverage against SOUND-PLAN.md, live bus wiring and levels, variant logs from repeated triggers, runtime load errors, the credits file and license proof, visual pairs for critical cues); a fresh reviewer subagent that never edits scores eight areas, treats any unlicensed or unknown-source asset as a blocking fail, marks the listening checks it cannot hear as user checks, and writes SOUND-REPORT.md with a 5-line summary and a ranked fix plan. Use at the end of every milestone that added or changed audio, and always before publishing.
+description: "Verify sound cues, bus wiring, variants, and license credits in SOUND-REPORT.md."
 ---
 
 # Sound: audit

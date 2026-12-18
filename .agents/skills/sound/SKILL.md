@@ -1,6 +1,6 @@
 ---
 name: sound
-description: "Start here for any sound, music, ambience, footstep, UI sound or audio-mix work in a Roblox game. Explains why audio is half of how a game feels and informs, the legal sourcing rule (a prioritized list of legal sources: Roblox's licensed library, audio we own, CC0, royalty-free game licenses, CC BY with credit, royalty-free no-attribution sites with proof; never copyrighted, NC or unknown-rights audio), the process (event list, SOUND-PLAN.md, sourcing and credits, buses, mix, audit), and which sound sub-skill to load (craft, roblox, audit). Use before adding, sourcing, uploading, mixing or reviewing any audio."
+description: "Legal audio sourcing priority, SOUND-PLAN.md, CREDITS.md, mix gates."
 ---
 
 # Sound (start here)

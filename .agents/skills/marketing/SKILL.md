@@ -1,6 +1,6 @@
 ---
 name: marketing
-description: "Start here for marketing a Roblox game: launch, chapter releases, events and ongoing growth. Explains the approval rule (nothing is posted, sent or paid for without the user's OK), the metric gate before any spend, the platform and legal rules (ads hidden from under-13s and labelled, in-game ad integrations registered 5+ days ahead, sponsored content disclosed, social links 16+ only), the launch kit it produces (trailer shot list, 5 clip ideas with scripts, announcement drafts, ad plan with a suggested budget), and which sub-skill to load: marketing-creative or marketing-launch. Use before making any trailer, clip, thumbnail, post, creator pitch or ad."
+description: "Launch marketing approval gate, ad policy, and launch kit scope."
 ---
 
 # Marketing (start here)

@@ -4,15 +4,18 @@ import fs from "node:fs";
 import path from "node:path";
 
 export const PROFILES = {
-	quick: ["format", "lint", "lune", "invariants"],
+	quick: ["format", "lint", "lune", "invariants", "schemas"],
 	full: [
 		"format",
 		"lint",
 		"lune",
 		"invariants",
+		"schemas",
+		"docs",
 		"script-tests",
 		"skill-index",
 		"repo-map",
+		"harness",
 		"install",
 		"types",
 		"typecheck",
@@ -23,7 +26,7 @@ export const PROFILES = {
 const cmd = (command, ...args) => ({ cmd: command, args });
 
 export function buildSteps({ profile, root, testFiles }) {
-	void root;
+	const hasHarness = fs.existsSync(path.join(root, ".harness.json"));
 	const all = {
 		format: { label: "stylua", kind: "spawn", commands: [cmd("stylua", "--check", "src", "tests")], needs: [] },
 		lint: { label: "selene", kind: "spawn", commands: [cmd("selene", "src")], needs: [] },
@@ -32,6 +35,18 @@ export function buildSteps({ profile, root, testFiles }) {
 			label: "invariants",
 			kind: "spawn",
 			commands: [cmd("node", "scripts/invariants.mjs")],
+			needs: [],
+		},
+		schemas: {
+			label: "handoff schemas",
+			kind: "spawn",
+			commands: [cmd("node", "scripts/validate-handoffs.mjs")],
+			needs: [],
+		},
+		docs: {
+			label: "doc hygiene",
+			kind: "spawn",
+			commands: [cmd("node", "scripts/check-docs.mjs")],
 			needs: [],
 		},
 		"script-tests": {
@@ -52,6 +67,13 @@ export function buildSteps({ profile, root, testFiles }) {
 			kind: "spawn",
 			commands: [cmd("node", "scripts/repo-map.mjs")],
 			needs: [],
+		},
+		harness: {
+			label: "harness drift",
+			kind: "spawn",
+			commands: [cmd("node", "scripts/harness.mjs", "--check")],
+			needs: [],
+			skipReason: hasHarness ? null : "no .harness.json (run node scripts/harness.mjs)",
 		},
 		install: { label: "wally install", kind: "spawn", commands: [cmd("wally", "install")], needs: [], cache: "install" },
 		types: { label: "globalTypes.d.luau", kind: "types", commands: [], needs: [], cache: "types" },
