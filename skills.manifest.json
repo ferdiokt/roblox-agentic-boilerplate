@@ -8,7 +8,7 @@
       "ref": "df19f2545ec5eae64022cf22754b0ee29d6b6aa9",
       "license": "MIT",
       "skillDirs": ["skills/*/*"],
-      "exclude": ["roblox-studio-mcp"],
+      "exclude": ["roblox-studio-mcp", "roblox-npc-ai"],
       "why": "Engine facts layer: Luau, networking, security, data, performance, UI, tooling, publish checklist. roblox-studio-mcp is replaced by this repo's own skill for chrrxs/robloxstudio-mcp."
     },
     {

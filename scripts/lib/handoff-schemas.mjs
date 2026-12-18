@@ -129,6 +129,27 @@ export function validateJsonFile(root, filePath, schemaKey) {
 		}
 	}
 
+	if (schemaKey === "slice-handoff" && data && typeof data === "object" && !Array.isArray(data)) {
+		if (Array.isArray(data.changedFiles)) {
+			for (const f of data.changedFiles) {
+				if (typeof f === "string" && /^\.?orchestration\/|^\.orchestration\//.test(f.replaceAll("\\", "/"))) {
+					errors.push(`$.changedFiles: must not list runtime orchestration state "${f}"`);
+				}
+			}
+		}
+		const fnMatch = /handoffs\/(.+)-(gameplay-engineer|ui-engineer|world-builder|feel-designer|code-reviewer|qa-tester|technical-architect|game-designer|release-manager|liveops-analyst)\.json$/.exec(
+			rel,
+		);
+		if (fnMatch) {
+			if (typeof data.slice === "string" && data.slice !== fnMatch[1]) {
+				errors.push(`$.slice: "${data.slice}" does not match filename slice "${fnMatch[1]}"`);
+			}
+			if (typeof data.role === "string" && data.role !== fnMatch[2]) {
+				errors.push(`$.role: "${data.role}" does not match filename role "${fnMatch[2]}"`);
+			}
+		}
+	}
+
 	return { ok: errors.length === 0, file: rel, schema: schemaKey, errors };
 }
 

@@ -5,7 +5,7 @@
 A starter project for making Roblox games with a team of AI agents, in the coding agent you already use: [Claude Code](https://code.claude.com), [Codex](https://developers.openai.com/codex), [Cursor](https://cursor.com), [Antigravity](https://antigravity.google), [omp](https://github.com/can1357/oh-my-pi) or [OpenCode](https://opencode.ai). You describe a game, and the agents carry it from pitch to design, code, playtests and a release checklist. You review it three times along the way.
 
 - **11 specialist agents**: designer, architect, gameplay and UI engineers, world builder, feel designer, code reviewer, QA, a blind playtester, release manager and live-ops analyst. Each runs on the model you choose. They are defined once in `team/` and generated for each coding agent.
-- **64 curated Roblox skills**: 61 pruned skills from three community packs plus 3 authored here, with slim trigger descriptions (`skills.overrides.json`) in the shared `.agents/skills/` format. Each agent receives only the skills its role needs. See [docs/context-audit-protocol.md](docs/context-audit-protocol.md) for the empirical context-ablation protocol.
+- **63 curated Roblox skills**: 60 pruned skills from three community packs plus 3 authored here, with slim trigger descriptions (`skills.overrides.json`) in the shared `.agents/skills/` format. Each agent receives only the skills its role needs. See [docs/context-audit-protocol.md](docs/context-audit-protocol.md) and [docs/context-audit-report.md](docs/context-audit-report.md) for the empirical context-ablation protocol and before/after audit report.
 - **Real Studio testing** through [robloxstudio-mcp](https://github.com/chrrxs/robloxstudio-mcp): solo and multiplayer playtests, live server and client inspection, screenshots, device and network simulation, profiling.
 - **A Rojo code base** ready for agents: services and controllers, one list of remotes, session-locked saves with ProfileStore, Studio-only test hooks, a DataStore switch so playtests never touch real player data, unit tests and a strict type check in CI.
 - **Human approval** before anything that costs money or goes public.
@@ -149,7 +149,7 @@ The skills are pinned to exact commits in `skills.manifest.json` and copied into
 
 | Source | Skills | Used for |
 |---|---|---|
-| [TabooHarmony/roblox-brain](https://github.com/TabooHarmony/roblox-game-brain) | 22 | engine facts and traps: Luau, networking, security, saves, performance, UI, input, tooling, Open Cloud, publishing |
+| [TabooHarmony/roblox-brain](https://github.com/TabooHarmony/roblox-brain) | 21 | engine facts and traps: Luau, networking, security, saves, performance, UI, input, tooling, Open Cloud, publishing (`roblox-studio-mcp` and unused `roblox-npc-ai` excluded) |
 | [PieLord757/roblox-game-development](https://github.com/PieLord757/roblox-game-development) | 34 | the craft of each stage: game design, characters, levels, sound, economy, testing, publishing, marketing, live ops, and avoiding an "AI-made" look |
 | [RoDesignerAI/roblox-skills](https://github.com/RoDesignerAI/roblox-skills) | 5 | market research, launch benchmarks, UI typography, fun effects, Blender export |
 | this repo | 3 | `roblox-studio-mcp`, `verify-game`, `measured-tuning` |

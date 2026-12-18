@@ -55,6 +55,17 @@ test("validateJsonFile validates slice-handoff, qa-gate, release-actions, and ca
 		assert.equal(dupRes.ok, false);
 		assert.ok(dupRes.errors.some((e) => e.includes("duplicate action number 1")));
 
+		const driftHandoff = {
+			...validHandoff,
+			slice: "wrong-slice",
+			changedFiles: ["src/shared/ShopLogic.luau", ".orchestration/demo/handoffs/s1-gameplay-engineer.json"],
+		};
+		fs.writeFileSync(hp, JSON.stringify(driftHandoff));
+		const driftRes = validateJsonFile(root, hp, "slice-handoff");
+		assert.equal(driftRes.ok, false);
+		assert.ok(driftRes.errors.some((e) => e.includes('does not match filename slice "s1"')));
+		assert.ok(driftRes.errors.some((e) => e.includes("must not list runtime orchestration state")));
+
 		const runBad = spawnSync(process.execPath, [cli, "--root", root], { encoding: "utf8" });
 		assert.equal(runBad.status, 1);
 	} finally {

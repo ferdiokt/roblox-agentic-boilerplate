@@ -91,6 +91,7 @@ test("checkInvariants catches all existing and upgraded violations and accepts v
 		"remote-handler-validation",
 		"no-invoke-client",
 		"remotes-union-sync",
+		"remotes-sentinel",
 		"no-client-server-require",
 		"no-server-in-shared",
 		"known-remote-name",
@@ -103,7 +104,7 @@ test("checkInvariants catches all existing and upgraded violations and accepts v
 	assert.ok(res.violations.some((v) => v.file === "tests/Bad.spec.luau" && v.rule === "strict-mode"));
 
 	const goodRoot = makeRoot({
-		"src/shared/Remotes.luau": `--!strict\nlocal DEFINITIONS = {\n\tBuy = "RemoteEvent",\n}\nexport type RemoteName = "Buy"\nreturn {}\n`,
+		"src/shared/Remotes.luau": `--!strict\nlocal DEFINITIONS = {\n\tBuy = "RemoteEvent",\n\t-- GENERATED REMOTES (new.mjs inserts here)\n}\nexport type RemoteName = "Buy"\nreturn {}\n`,
 		"src/shared/Kit/Foo.luau": `--!strict\n-- ProfileStore mention in comment is fine\ntask.wait(1)\ntask.spawn(function() end)\ntask.delay(1, function() end)\nlocal t = os.clock()\nreturn {}\n`,
 		"tests/Kit/Foo.spec.luau": `--!strict\nreturn function() end\n`,
 		"src/shared/CoinLogic.luau": `--!strict\nreturn {}\n`,
@@ -130,7 +131,7 @@ test("checkInvariants catches all existing and upgraded violations and accepts v
 
 test("no-raw-remote-handler cannot be bypassed by merely referencing RemoteHandler in a comment or unused local", () => {
 	const root = makeRoot({
-		"src/shared/Remotes.luau": `--!strict\nlocal DEFINITIONS = {\n\tBuy = "RemoteEvent",\n}\nexport type RemoteName = "Buy"\nreturn {}\n`,
+		"src/shared/Remotes.luau": `--!strict\nlocal DEFINITIONS = {\n\tBuy = "RemoteEvent",\n\t-- GENERATED REMOTES (new.mjs inserts here)\n}\nexport type RemoteName = "Buy"\nreturn {}\n`,
 		"src/server/Services/BypassService.luau": [
 			"--!strict",
 			"local RemoteHandler = require(game.ReplicatedStorage.Shared.Kit.RemoteHandler)",

@@ -48,7 +48,6 @@
     "roblox-market-research": "Live Roblox chart scraping, genre saturation, and keyword competition.",
     "roblox-monetization": "ProcessReceipt idempotency, passes, paid random odds, PolicyService.",
     "roblox-networking": "Remotes, replication order, hit tolerances, UnreliableRemoteEvent caps.",
-    "roblox-npc-ai": "PathfindingService, Humanoid AI, network ownership, many-NPC budgets.",
     "roblox-performance": "Frame time, phone memory crashes, draw calls, streaming, load time.",
     "roblox-physics": "Ragdolls, knockback, network ownership, raycasts, spatial queries.",
     "roblox-publish-checklist": "Pre-publish release gates, server restarts, place access, rollbacks.",

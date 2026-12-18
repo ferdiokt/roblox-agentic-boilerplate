@@ -208,6 +208,18 @@ export function checkInvariants(root) {
 				});
 			}
 		}
+		const defsMatch = /\bDEFINITIONS\b[^=]*=\s*\{/.exec(remotesRaw);
+		if (defsMatch) {
+			const defsBody = extractBalancedBraces(remotesRaw, defsMatch.index + defsMatch[0].length - 1);
+			if (!defsBody.includes("-- GENERATED REMOTES (new.mjs inserts here)")) {
+				violations.push({
+					file: "src/shared/Remotes.luau",
+					line: lineNumberAt(remotesRaw, defsMatch.index),
+					rule: "remotes-sentinel",
+					message: 'DEFINITIONS block must preserve "-- GENERATED REMOTES (new.mjs inserts here)" sentinel',
+				});
+			}
+		}
 	}
 
 	for (const rel of files) {

@@ -14,7 +14,6 @@ Lookup tables moved out of `AGENTS.md`. Read only the section needed.
 | `.claude/agents/...`, `CLAUDE.md` | `team/agents/`, `AGENTS.md` |
 | `roblox-design-and-launch` | `game-design`, `economy-monetization`, `publish-compliance` |
 | `roblox-ui-genre-studs`, `roblox-ui-genre-scifi` | `roblox-ui` + `de-ai-ui` (`ART-DIRECTION.md`) |
-| `roblox-bots-npcs` | `roblox-npc-ai` |
 | `roblox-cinematics` | `roblox-camera` |
 
 ## Team roster (`team/team.json`)

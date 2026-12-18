@@ -108,7 +108,6 @@ export function inferSliceSkills({ files = [], body = "", proves = [] }) {
 	}
 	if (/\b(combat|weapon|damage|melee|projectile)\b/i.test(body)) add("roblox-networking", "roblox-physics");
 	if (/\b(round|lobby|match|team)\b/i.test(body)) add("roblox-architecture", "roblox-networking");
-	if (/\b(npc|bot|enemy|pathfind)\b/i.test(body)) add("roblox-npc-ai");
 	if (/\b(camera|cutscene)\b/i.test(body)) add("roblox-camera");
 	if (/\b(input|touch|keybind|gamepad)\b/i.test(body)) add("roblox-input");
 	if (/\b(vfx|particle|animation|aura|juice)\b/i.test(body)) add("roblox-animation-vfx");
