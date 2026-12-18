@@ -1,6 +1,6 @@
 ---
 name: roblox-performance
-description: "Use when profiling, fixing or reviewing Roblox performance: lag, low FPS, memory, crashes on phones, load time, streaming."
+description: "Frame time, phone memory crashes, draw calls, streaming, load time."
 when_to_use: "Also when the game stutters or hitches, phones overheat or crash, crash rate is high, a mesh budget is full, Studio feels laggy, load is slow, server heartbeat drops, or numbers from Studio don't match the live game."
 last_reviewed: 2026-11-28
 sources:

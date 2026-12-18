@@ -1,6 +1,6 @@
 ---
 name: roblox-building
-description: "Use when building, fixing or reviewing Roblox worlds: geometry, maps, props, generated assets, lighting, atmosphere and post effects."
+description: "Studio geometry, EditableMesh/Image, Lighting, Atmosphere, post FX."
 when_to_use: "Also for map gaps, z-fighting, wrong scale, players escaping the map, store assets with hidden scripts, EditableMesh budget errors, a scene that looks flat, too dark or washed out, wrong shadows, or lighting hurting mobile."
 last_reviewed: 2026-11-29
 sources:

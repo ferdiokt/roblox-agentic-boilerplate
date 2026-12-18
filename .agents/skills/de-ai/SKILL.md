@@ -1,6 +1,6 @@
 ---
 name: de-ai
-description: Start here for any Roblox game work. Explains the de-AI standard and which de-AI skill to load (UI/art, story, feel, audit) so the game never looks, reads, or feels AI-generated. Use when building, polishing, or reviewing any game, UI, story, or store page.
+description: "Anti-AI aesthetic standards and banned list across UI, story, feel."
 ---
 
 # De-AI (start here)

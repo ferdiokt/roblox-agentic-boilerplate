@@ -1,6 +1,6 @@
 ---
 name: character-design-story
-description: "How to write Roblox game characters players remember: need, false belief and wound on top of de-ai-story's bible, voice drafts, reactive lines keyed to player state, secrets revealed in small pieces, characters told through what they left behind, and monsters designed as cue, rule and counter. Use when writing or revising any character, NPC, villain, or monster's story, lines, or behaviour. Load de-ai-story alongside it."
+description: "Character voice, wounds, reactive lines, boss cues and counters."
 ---
 
 # Character design: story

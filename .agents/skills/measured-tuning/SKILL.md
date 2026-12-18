@@ -1,6 +1,6 @@
 ---
 name: measured-tuning
-description: "Use when improving or judging any number in a Roblox game: frame time, script time, memory, load time, remote traffic, instance counts, or an economy pace from a simulation. Baseline first, one change per step, before/after with repeats, explain what limits the number before trusting it, keep only wins beyond the noise. Use for performance work, a reported slowdown, a budget check in QA phase 9, or any 'X% faster' claim."
+description: "Baseline-first performance/economy tuning with repeats and limiter proof."
 ---
 
 # Measured tuning
@@ -9,7 +9,7 @@ Adapted from pstack's `hillclimb` playbook, `explain-the-number` principle and `
 
 ## 1. Name the number and its target
 
-One metric, one target, from `TECH-PLAN.md` budgets or the design (e.g. "server script time under 4 ms per frame with 12 players", "client memory under 900 MB on the phone preset", "first coin within 45 s in the economy sim"). No target, no tuning: get one written down first. Write the metric, the target and the exact measurement recipe at the top of `design/<game>/perf/<YYYY-MM-DD>-<metric>.md`.
+One metric, one target, from `TECH-PLAN.md` budgets or the design (e.g. "server script time under 4 ms per frame with 12 players", "client memory under 900 MB on the phone preset", "first coin within 45 s in the economy sim"). No target, no tuning: get one written down first. Write the metric, the target and the exact measurement recipe at the top of `.orchestration/<game>/perf/<YYYY-MM-DD>-<metric>.md`.
 
 ## 2. Measure the baseline the same way every time
 

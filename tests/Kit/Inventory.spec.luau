@@ -66,6 +66,18 @@ return function(t: any)
 			t.expect(Inventory.count(items, "sword")).toBe(2)
 			t.expect(items[""]).toBe(nil)
 		end)
+		t.it("rejects corrupt stored counts without mutating or throwing", function()
+			for _, corrupt in { -3, 0 / 0, math.huge, 1.5, "bad" :: any } do
+				local items: { [string]: any } = { sword = corrupt }
+				t.expect(Inventory.add(items, "sword", 1)).toBe(false)
+				t.expect(Inventory.remove(items, "sword", 1)).toBe(false)
+				if corrupt == corrupt then
+					t.expect(items.sword).toBe(corrupt)
+				else
+					t.expect(items.sword ~= items.sword).toBe(true)
+				end
+			end
+		end)
 		t.it("is frozen", function()
 			t.expect(table.isfrozen(Inventory)).toBe(true)
 		end)

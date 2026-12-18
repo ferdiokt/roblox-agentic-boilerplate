@@ -1,6 +1,6 @@
 ---
 name: publish-compliance
-description: "The 2026 rules a Roblox game must meet to be published and stay visible: the creator age check, publishing tiers (16+ vs all ages), the Maturity and Compliance questionnaire, content labels (target Moderate; Restricted is 18+, irreversible and region-blocked), genre rules, the R15 Only avatar setting for the 18+ DevEx rate, and the common moderation and reduced-exposure risks, with a compliance checklist. Writes the compliance sections of STORE-PAGE.md. Use before the first publish, after any content change, and whenever a label, genre or tier decision comes up (load publish first for the approval gate)."
+description: "Age tiers, Maturity questionnaire, content labels, R15-only and moderation."
 ---
 
 # Compliance

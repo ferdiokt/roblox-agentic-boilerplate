@@ -1,6 +1,6 @@
 ---
 name: roblox-physics
-description: "Use when fixing or reviewing Roblox physics: ragdolls, corpses, knockback, network ownership, raycasts that miss, debris and contact cost."
+description: "Ragdolls, knockback, network ownership, raycasts, spatial queries."
 when_to_use: "Also when parts fling, jitter, sink through the floor or desync, ragdolls twitch or won't go limp, shots pass through parts, placement rays miss, debris lags, impulses vanish, or bot deaths launch wrong."
 last_reviewed: 2026-11-28
 sources:

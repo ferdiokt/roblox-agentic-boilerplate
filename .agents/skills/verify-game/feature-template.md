@@ -1,6 +1,6 @@
 # <Feature name>
 
-Slice: <n> | Owner: <agent> | Last verified: <YYYY-MM-DD> (<pass/fail>, `design/<game>/tests/<date>/<feature>/`)
+Slice: <n> | Owner: <agent> | Last verified: <YYYY-MM-DD> (<pass/fail>, `.orchestration/<game>/tests/<date>/<feature>/`)
 
 <One or two sentences: what the player does and what they get, in the player's words.>
 

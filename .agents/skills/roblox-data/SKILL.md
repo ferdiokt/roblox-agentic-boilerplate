@@ -1,6 +1,6 @@
 ---
 name: roblox-data
-description: "Use when writing, fixing or reviewing Roblox persistence: DataStores, saves, leaderboards, MemoryStore, MessagingService, quotas."
+description: "DataStores, ProfileStore session locks, MemoryStore, MessagingService caps."
 when_to_use: "Also when data is lost, rolled back, duplicated or not saving, request was added to queue, throttled, leaderboard stale, cross-server message missed, Studio wrote live data, session locks, adding a save field, RTBF deletion."
 last_reviewed: 2026-12-02
 sources:

@@ -1,6 +1,6 @@
 ---
 name: de-ai-story
-description: Process and rules for story, characters, dialogue, names, item text, tutorials, and store descriptions in Roblox games so the writing never reads as AI-generated. Use before writing or editing any in-game text.
+description: "Grounded story bible, dialogue voice rules, and non-cliche item copy."
 ---
 
 # De-AI: story and writing

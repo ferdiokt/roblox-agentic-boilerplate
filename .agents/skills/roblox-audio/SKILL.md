@@ -1,6 +1,6 @@
 ---
 name: roblox-audio
-description: "Use when adding, fixing or reviewing Roblox audio: AudioPlayer/Wire graphs, legacy Sound, uploads and permissions, spatial mix, leveling."
+description: "AudioPlayer/Wire 5-bus mix, legacy Sound fallback, uploads, occlusion."
 when_to_use: "Also when a sound doesn't play or is silent for other players, 3D audio is silent, a sound pans or jumps with the camera, is too loud, clips, clicks or is cut off, plays late, or when auditing audio assets, slices or the mix."
 last_reviewed: 2026-11-29
 sources:

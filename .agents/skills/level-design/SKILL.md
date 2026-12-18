@@ -1,6 +1,6 @@
 ---
 name: level-design
-description: Start here for any level, map, world, room, arena or hub work in a Roblox game. Explains why layout decides whether a game is fun, the process (references, LEVEL-PLAN.md, grey blockout in Studio, user approval of the blockout, art pass, audit), and which level-design sub-skill to load (craft, roblox, audit). Use before laying out, blocking out, dressing, or reviewing any playable space.
+description: "Level planning workflow, LEVEL-PLAN.md, and grey-blockout gate."
 ---
 
 # Level design (start here)

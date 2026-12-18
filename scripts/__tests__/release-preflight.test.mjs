@@ -14,16 +14,18 @@ const TESTING_RUN = path.join(HERE, "..", "..", ".agents", "skills", "testing-ru
 function fixture({ slices = [{ id: "s1", status: "done" }], report = "# Report\nAll good\n", release = "# Release\n1. Publish privately\n  2. Go public\n", state = true, date = "2026-12-01" } = {}) {
 	const root = fs.mkdtempSync(path.join(os.tmpdir(), "rel-"));
 	const d = path.join(root, "design", "g");
+	const o = path.join(root, ".orchestration", "g");
 	fs.mkdirSync(d, { recursive: true });
+	fs.mkdirSync(o, { recursive: true });
 	if (state) {
 		fs.writeFileSync(
-			path.join(d, "state.json"),
+			path.join(o, "state.json"),
 			JSON.stringify({ game: "g", stage: "12", nextCheckpoint: "H3", slices, waitingOnUser: "", updatedAt: null }),
 		);
 	}
 	if (report !== null) {
-		fs.mkdirSync(path.join(d, "tests", date), { recursive: true });
-		fs.writeFileSync(path.join(d, "tests", date, "TEST-REPORT.md"), report);
+		fs.mkdirSync(path.join(o, "tests", date), { recursive: true });
+		fs.writeFileSync(path.join(o, "tests", date, "TEST-REPORT.md"), report);
 	}
 	if (release !== null) fs.writeFileSync(path.join(d, "RELEASE.md"), release);
 	return root;
@@ -104,7 +106,7 @@ test("an Outward actions section is the only action list; repeated numbers block
 	const dup = collectPreflight({ root: fixture({ release: "# Release\n## Launch plan\n1. Soft launch\n## Rollback plan\n1. Revert\n" }), game: "g" });
 	assert.deepEqual(dup.blockers, ["duplicate action number 1 in RELEASE.md"]);
 });
-test("reads design/<game>/tests, not the repo-root tests folder", () => {
+test("reads .orchestration/<game>/tests, not the repo-root tests folder", () => {
 	const root = fixture({ report: null });
 	fs.mkdirSync(path.join(root, "tests", "2026-12-01"), { recursive: true });
 	fs.writeFileSync(path.join(root, "tests", "2026-12-01", "TEST-REPORT.md"), "# Report\nAll good\n");
@@ -112,10 +114,10 @@ test("reads design/<game>/tests, not the repo-root tests folder", () => {
 });
 test("older date folder without report is ignored when newer has one", () => {
 	const root = fixture({ date: "2026-12-10" });
-	fs.mkdirSync(path.join(root, "design", "g", "tests", "2026-11-01"));
+	fs.mkdirSync(path.join(root, ".orchestration", "g", "tests", "2026-11-01"));
 	assert.equal(collectPreflight({ root, game: "g" }).ok, true);
 	const root2 = fixture({ date: "2026-11-01" });
-	fs.mkdirSync(path.join(root2, "design", "g", "tests", "2026-12-10"));
+	fs.mkdirSync(path.join(root2, ".orchestration", "g", "tests", "2026-12-10"));
 	assert.deepEqual(collectPreflight({ root: root2, game: "g" }).blockers, ["missing TEST-REPORT.md in tests/2026-12-10"]);
 });
 test("missing RELEASE.md blocks", () => {
@@ -153,7 +155,7 @@ test("filesystem unchanged", () => {
 
 test("gate.json overrides markdown regexes and validates structured fields", () => {
 	const root = fixture({ report: "# Report\n**Critical** prose discussion only.\nVerdict: NOT READY\n" });
-	const gateFile = path.join(root, "design", "g", "tests", "2026-12-01", "gate.json");
+	const gateFile = path.join(root, ".orchestration", "g", "tests", "2026-12-01", "gate.json");
 	fs.writeFileSync(
 		gateFile,
 		JSON.stringify({ verdict: "READY TO PUBLISH", openCritical: 0, savingTested: true, exploitsTested: true }),
@@ -191,7 +193,7 @@ test("gate.json overrides markdown regexes and validates structured fields", () 
 
 test("release-actions.json supplies actions and rejects duplicates or invalid schema", () => {
 	const root = fixture({ release: "# Release\nIgnored numbered prose.\n1. Ignore\n1. Duplicate\n" });
-	const actionsFile = path.join(root, "design", "g", "release-actions.json");
+	const actionsFile = path.join(root, ".orchestration", "g", "release-actions.json");
 	fs.writeFileSync(
 		actionsFile,
 		JSON.stringify({
@@ -236,11 +238,11 @@ test("--strict requires gate.json and release-actions.json", () => {
 	assert.equal(JSON.parse(cliMissing.stdout).ok, false);
 
 	fs.writeFileSync(
-		path.join(root, "design", "g", "tests", "2026-12-01", "gate.json"),
+		path.join(root, ".orchestration", "g", "tests", "2026-12-01", "gate.json"),
 		JSON.stringify({ verdict: "READY TO PUBLISH", openCritical: 0, savingTested: true, exploitsTested: true }),
 	);
 	fs.writeFileSync(
-		path.join(root, "design", "g", "release-actions.json"),
+		path.join(root, ".orchestration", "g", "release-actions.json"),
 		JSON.stringify({ actions: [{ number: 1, summary: "Publish privately" }] }),
 	);
 	const cliOk = cli(root, "--strict", "--json");

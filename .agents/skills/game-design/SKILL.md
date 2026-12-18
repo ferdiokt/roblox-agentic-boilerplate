@@ -1,6 +1,6 @@
 ---
 name: game-design
-description: Start here for every new game and every design decision. Explains what makes a game fun, deep and worth returning to, classifies the game into one of 40 specific categories, and routes to the brief (new game), pitch (new ideas) and audit (existing game) skills. Use before building anything, when pitching, or when a game feels flat.
+description: "40-category taxonomy, core loops, and fun criteria for pitches and briefs."
 ---
 
 # Game design (start here)

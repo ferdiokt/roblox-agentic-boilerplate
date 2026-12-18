@@ -23,8 +23,12 @@ export function normalizePath(p) {
 // Same path, or one is a folder holding the other.
 const overlaps = (a, b) => a === b || b.startsWith(`${a}/`) || a.startsWith(`${b}/`);
 
+export function orchestrationDir(root, game) {
+	return path.join(root, ".orchestration", game);
+}
+
 export function statePath(root, game) {
-	return path.join(root, "design", game, "state.json");
+	return path.join(orchestrationDir(root, game), "state.json");
 }
 
 export function loadState(root, game) {
@@ -140,6 +144,7 @@ export function checkScope(state, id, changedFiles, { strict = false } = {}) {
 	const s = find(state, id);
 	const allowed = s.files.map(normalizePath);
 	const designPrefix = normalizePath(`design/${state.game}`);
+	const orchPrefix = normalizePath(`.orchestration/${state.game}`);
 	const matches = (fileNorm, ruleNorm) => fileNorm === ruleNorm || fileNorm.startsWith(`${ruleNorm}/`);
 
 	const inScope = [];
@@ -150,7 +155,9 @@ export function checkScope(state, id, changedFiles, { strict = false } = {}) {
 		if (!clean || seen.has(clean)) continue;
 		seen.add(clean);
 		const norm = normalizePath(clean);
-		const ok = allowed.some((a) => matches(norm, a)) || (!strict && matches(norm, designPrefix));
+		const ok =
+			allowed.some((a) => matches(norm, a)) ||
+			(!strict && (matches(norm, designPrefix) || matches(norm, orchPrefix)));
 		if (ok) inScope.push(clean);
 		else outOfScope.push(clean);
 	}

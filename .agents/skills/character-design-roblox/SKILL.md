@@ -1,6 +1,6 @@
 ---
 name: character-design-roblox
-description: "Roblox-specific character building: explicit rules for keeping, constraining, or replacing the player's avatar; choosing R6, R15, a custom rig, or no rig; HumanoidDescription and layered clothing; triangle and texture budgets; modeling and texturing well within limits; the Studio MCP generation tools and their real limits; Avatar Auto Setup; Creator Store risks; and animation as identity. Use when deciding avatar vs custom for a game, or when building, generating, rigging, texturing, or animating any character in Roblox."
+description: "Roblox rigs (R6/R15/custom), HumanoidDescription, triangle/texture limits."
 ---
 
 # Character design: Roblox

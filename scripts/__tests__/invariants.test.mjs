@@ -21,14 +21,14 @@ function makeRoot(files = {}) {
 
 test("stripCommentsPreserveLines handles strings, line comments, and block comments without shifting lines", () => {
 	const src = [
-		'--!strict',
-		'-- wait(1) in comment',
+		"--!strict",
+		"-- wait(1) in comment",
 		'local s = "keep -- inside string"',
-		'local b = [=[',
-		'-- keep inside long string',
-		']=]',
-		'local c --[[ block',
-		'wait(1) inside block ]] = 1',
+		"local b = [=[",
+		"-- keep inside long string",
+		"]=]",
+		"local c --[[ block",
+		"wait(1) inside block ]] = 1",
 	].join("\n");
 	const stripped = stripCommentsPreserveLines(src);
 	assert.equal(stripped.split("\n").length, src.split("\n").length);
@@ -49,47 +49,99 @@ local DEFINITIONS = {
 	assert.deepEqual([...extractDefinedRemotes(src)].sort(), ["Aim", "AskPrice", "Buy"]);
 });
 
-test("checkInvariants catches all 6 violations and accepts valid/exempted code", () => {
+test("checkInvariants catches all existing and upgraded violations and accepts valid/exempted code", () => {
 	const badRoot = makeRoot({
-		"src/shared/Remotes.luau": `--!strict\nlocal DEFINITIONS = {\n\tBuy = "RemoteEvent",\n}\nreturn {}\n`,
-		"src/shared/Kit/Foo.luau": `-- missing strict\nwait(1)\nreturn {}\n`,
+		"src/shared/Remotes.luau": `--!strict\nlocal DEFINITIONS = {\n\tBuy = "RemoteEvent",\n}\nexport type RemoteName = string\nreturn {}\n`,
+		"src/shared/Kit/Foo.luau": `-- missing strict\nwait(1)\nlocal t = tick()\nlocal s = game:GetService("DataStoreService")\nreturn {}\n`,
 		"src/shared/CoinLogic.luau": `--!strict\nreturn {}\n`,
-		"src/server/Services/ShopService.luau": [
+		"src/client/Controllers/badName.luau": `--!strict\nlocal ds = game:GetService("DataStoreService")\nreturn {}\n`,
+		"src/server/Services/badService.luau": [
 			"--!strict",
 			'local ds = DataStoreService:GetDataStore("X")',
+			'ds:GetAsync("k")',
 			'Remotes.event("Missing").OnServerEvent:Connect(function() end)',
+			"remoteFunc:InvokeClient(player)",
+			"loadstring('bad')",
 			"spawn(function() end)",
 			"delay(1, function() end)",
 			"return {}",
 		].join("\n"),
+		"src/server/Services/UnvalidatedService.luau": [
+			"--!strict",
+			"local RemoteHandler = require(game.ReplicatedStorage.Shared.Kit.RemoteHandler)",
+			"local h = RemoteHandler.new()",
+			'h:register("Buy", {',
+			"\trun = function() return true end,",
+			"})",
+			'Remotes.event("Buy").OnServerEvent:Connect(function(p) h:handle("Buy", p) end)',
+			"return {}",
+		].join("\n"),
+		"tests/Bad.spec.luau": "return function() end\n",
 	});
 	const res = checkInvariants(badRoot);
 	assert.equal(res.ok, false);
-	const rules = res.violations.map((v) => v.rule);
-	assert.ok(rules.includes("strict-mode"));
-	assert.ok(rules.includes("no-legacy-globals"));
-	assert.ok(rules.includes("no-raw-datastore"));
-	assert.ok(rules.includes("no-raw-remote-handler"));
-	assert.ok(rules.includes("known-remote-name"));
-	assert.ok(rules.includes("pure-module-spec"));
+	const rules = new Set(res.violations.map((v) => v.rule));
+	for (const expected of [
+		"strict-mode",
+		"no-legacy-globals",
+		"no-tick",
+		"no-unsafe-globals",
+		"no-raw-datastore",
+		"no-raw-remote-handler",
+		"remote-handler-validation",
+		"no-invoke-client",
+		"remotes-union-sync",
+		"remotes-sentinel",
+		"no-client-server-require",
+		"no-server-in-shared",
+		"known-remote-name",
+		"pure-module-spec",
+		"service-naming",
+		"controller-naming",
+	]) {
+		assert.ok(rules.has(expected), `expected rule ${expected} in ${[...rules].join(", ")}`);
+	}
+	assert.ok(res.violations.some((v) => v.file === "tests/Bad.spec.luau" && v.rule === "strict-mode"));
 
 	const goodRoot = makeRoot({
-		"src/shared/Remotes.luau": `--!strict\nlocal DEFINITIONS = {\n\tBuy = "RemoteEvent",\n}\nreturn {}\n`,
-		"src/shared/Kit/Foo.luau": `--!strict\ntask.wait(1)\ntask.spawn(function() end)\ntask.delay(1, function() end)\nreturn {}\n`,
+		"src/shared/Remotes.luau": `--!strict\nlocal DEFINITIONS = {\n\tBuy = "RemoteEvent",\n\t-- GENERATED REMOTES (new.mjs inserts here)\n}\nexport type RemoteName = "Buy"\nreturn {}\n`,
+		"src/shared/Kit/Foo.luau": `--!strict\n-- ProfileStore mention in comment is fine\ntask.wait(1)\ntask.spawn(function() end)\ntask.delay(1, function() end)\nlocal t = os.clock()\nreturn {}\n`,
 		"tests/Kit/Foo.spec.luau": `--!strict\nreturn function() end\n`,
 		"src/shared/CoinLogic.luau": `--!strict\nreturn {}\n`,
 		"tests/CoinLogic.spec.luau": `--!strict\nreturn function() end\n`,
-		"src/server/Services/DataService.luau": `--!strict\nlocal s = DataStoreService:GetDataStore("Live")\nreturn {}\n`,
+		"src/client/Controllers/ShopController.luau": `--!strict\nreturn {}\n`,
+		"src/server/Services/DataService.luau": `--!strict\nlocal s = DataStoreService:GetDataStore("Live")\nlocal v = s:GetAsync("k")\nreturn {}\n`,
 		"src/server/Services/ShopService.luau": [
 			"--!strict",
-			"-- remote-handler-exempt: tested via RemoteHandler note",
+			"local RemoteHandler = require(game.ReplicatedStorage.Shared.Kit.RemoteHandler)",
 			'local ds = DataStoreService:GetDataStore("Alt") -- datastore-exempt: audit log',
-			'Remotes.event("Buy").OnServerEvent:Connect(function() end)',
+			"local h = RemoteHandler.new()",
+			'h:register("Buy", {',
+			"\tvalidate = function() return true end,",
+			"\trateLimit = { check = function() return true end },",
+			"\trun = function() return true end,",
+			"})",
+			'Remotes.event("Buy").OnServerEvent:Connect(function(p, ...) h:handle("Buy", p, ...) end)',
 			"folder:WaitForChild('X')",
 			"return {}",
 		].join("\n"),
 	});
 	assert.deepEqual(checkInvariants(goodRoot), { ok: true, violations: [] });
+});
+
+test("no-raw-remote-handler cannot be bypassed by merely referencing RemoteHandler in a comment or unused local", () => {
+	const root = makeRoot({
+		"src/shared/Remotes.luau": `--!strict\nlocal DEFINITIONS = {\n\tBuy = "RemoteEvent",\n\t-- GENERATED REMOTES (new.mjs inserts here)\n}\nexport type RemoteName = "Buy"\nreturn {}\n`,
+		"src/server/Services/BypassService.luau": [
+			"--!strict",
+			"local RemoteHandler = require(game.ReplicatedStorage.Shared.Kit.RemoteHandler)",
+			'Remotes.event("Buy").OnServerEvent:Connect(function() end)',
+			"return {}",
+		].join("\n"),
+	});
+	const res = checkInvariants(root);
+	assert.equal(res.ok, false);
+	assert.equal(res.violations[0].rule, "no-raw-remote-handler");
 });
 
 test("CLI invariants returns exit 0 when clean and exit 1 with JSON on violation", () => {

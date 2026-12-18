@@ -87,8 +87,8 @@ export function collectPreflight({ root, game, strict = false }) {
 		}
 	}
 
-	// testing-run writes design/<game>/tests/<YYYY-MM-DD>/TEST-REPORT.md; the latest date folder is the report.
-	const testsDir = path.join(root, "design", game, "tests");
+	// testing-run writes .orchestration/<game>/tests/<YYYY-MM-DD>/TEST-REPORT.md; the latest date folder is the report.
+	const testsDir = path.join(root, ".orchestration", game, "tests");
 	const dates = fs.existsSync(testsDir)
 		? fs
 				.readdirSync(testsDir, { withFileTypes: true })
@@ -142,7 +142,7 @@ export function collectPreflight({ root, game, strict = false }) {
 	const release = readIf(path.join(root, "design", game, "RELEASE.md"));
 	if (release === null) blockers.push("missing RELEASE.md");
 
-	const actionsPath = path.join(root, "design", game, "release-actions.json");
+	const actionsPath = path.join(root, ".orchestration", game, "release-actions.json");
 	let releaseSource = "missing";
 	let actions = [];
 	if (fs.existsSync(actionsPath)) {

@@ -1,6 +1,6 @@
 ---
 name: economy-monetization
-description: "Craft and rules for a Roblox game's paid layer: every product type (passes, developer products, private servers, subscriptions, paid access, Roblox Plus, Creator Rewards, rewarded ads), price psychology and the Robux price ladder, the fairness gate every SKU must pass, the recommended model for story/solo and for competitive games, a live price table from top games (examples only), revenue math, and 2026 policy compliance (loot-box odds, PolicyService, ads, R15 Only). Writes the product list and fairness check of ECONOMY.md. Use after economy-design and before creating any product (load economy first for the approval rule)."
+description: "Passes, dev products, price ladder, fairness check, policy compliance."
 ---
 
 # Monetization

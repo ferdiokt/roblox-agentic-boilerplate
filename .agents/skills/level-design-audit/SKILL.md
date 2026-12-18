@@ -1,6 +1,6 @@
 ---
 name: level-design-audit
-description: Audit a Roblox game's level blockout or finished space. The build thread gathers evidence (top-down and five-second screenshots, a timed playthrough of the critical path, bot path results, performance numbers); a blind reviewer runs the five-second test on unlabeled screenshots; a fresh scoring reviewer that never edits scores eight areas against the level-design rules and writes LEVEL-REPORT.md with a 5-line summary and a ranked fix plan. Use before showing a blockout to the user, at the end of any milestone that built or changed a space, and before publishing.
+description: "Five-second readability test and scoring review into LEVEL-REPORT.md."
 ---
 
 # Level design: audit

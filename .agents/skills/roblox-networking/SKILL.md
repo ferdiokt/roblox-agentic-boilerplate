@@ -1,6 +1,6 @@
 ---
 name: roblox-networking
-description: "Use when building, fixing or reviewing client-server traffic: remotes, replication, argument validation, hit checks, rate limits."
+description: "Remotes, replication order, hit tolerances, UnreliableRemoteEvent caps."
 when_to_use: "Also when events are dropped, late or out of order, a remote arrives nil, the server can't see a client-made part, hits don't register on moving or ragdolled targets, a reward is claimed twice, payload too big, throttled, or a remote handler needs a security review."
 last_reviewed: 2026-11-29
 sources:

@@ -1,6 +1,6 @@
 ---
 name: roblox-luau
-description: "Use when writing, fixing or reviewing Luau: task scheduling, coroutines, connections and leaks, metatables, buffers, types and strict mode."
+description: "Luau scheduling, task/coroutine traps, connection leaks, buffers, strict types."
 when_to_use: "Also for Luau syntax or type errors, luau-lsp warnings, --!strict migration, errors that vanish, wait()/spawn/delay, duplicate handlers after respawn, memory leaks, yield across metamethod, wrong-width buffer reads, --!native not helping."
 last_reviewed: 2026-11-28
 sources:

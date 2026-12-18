@@ -1,6 +1,6 @@
 ---
 name: de-ai-feel
-description: Rules and tuning process for controls, movement, combat, timing, sound, effects, camera, and mobile controls in Roblox games so playing feels hand-tuned rather than generic. Use before building or tuning any player action.
+description: "Hand-tuned action timing, camera, VFX, and responsive mobile feel."
 ---
 
 # De-AI: game feel

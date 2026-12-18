@@ -1,6 +1,6 @@
 ---
 name: verify-game
-description: "Use to prove a Roblox game mechanic works by driving the real game in Studio through robloxstudio-mcp, the way a player reaches it: health check, start, drive, evidence, cleanup. Also owns the game's feature map (design/<game>/features/), one file per mechanic saying how to reach it, drive it and what end state proves it. Use after building or changing a slice, in QA phases 2-3, and before calling any gameplay done."
+description: "Drive features live in Studio MCP: health check, TestTools swap, proof."
 ---
 
 # Verify the game
@@ -71,7 +71,7 @@ Prove the action **and** the resulting state, not just a final screen:
 - **Logs**: `get_runtime_logs` for every peer, filtered by `level`, not by text. Zero new game-script errors.
 - **Side effects**: remotes fired, items granted, currency moved, other clients updated (multiplayer).
 
-Save everything to `design/<game>/tests/<YYYY-MM-DD>/<feature>/` and name it in the report. A failed journey is reported as a failure with its reason; never weaken the journey or the assertion to make it pass.
+Save everything to `.orchestration/<game>/tests/<YYYY-MM-DD>/<feature>/` and name it in the handoff. A failed journey is reported as a failure with its reason; never weaken the journey or the assertion to make it pass.
 
 ## 5. Cleanup (every exit, including failures)
 

@@ -1,6 +1,6 @@
 ---
 name: roblox-camera
-description: "Use when scripting, fixing or reviewing Roblox cameras: occlusion, screen raycasts, shift lock, zoom, first person, shake, cutscenes, spectate."
+description: "Camera occlusion, screen raycasts, shift lock, shake, cutscenes."
 when_to_use: "Also when the camera clips through walls or meshes, snaps back, drifts after recoil, jitters or lags a fast subject, aims off by the top bar, zoom or shift lock settings don't apply, or the death cam or spectate view breaks after respawn."
 last_reviewed: 2026-11-29
 sources:

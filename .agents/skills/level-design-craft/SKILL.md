@@ -1,6 +1,6 @@
 ---
 name: level-design-craft
-description: The craft of level design for Roblox games, platform-independent. Pacing and intensity curves, teaching mechanics through layout (the four steps), navigation and landmarks, weenies, guiding with light and color, sightlines, density and verticality, environmental storytelling, set pieces, and the seven layout archetypes (linear pearls, hub-and-spoke, vertical stack, dense investigation room, districts with onion targets, arena lanes, stealth rings) with their rules and failure modes. Use while planning any space in LEVEL-PLAN.md and while judging a blockout.
+description: "Pacing, sightlines, landmarks, lighting guidance, 7 layout archetypes."
 ---
 
 # Level design: craft

@@ -1,6 +1,6 @@
 ---
 name: marketing-creative
-description: "The creative craft of marketing a Roblox game: what short clips spread and why, how to script and cut them, trailer craft with a two-cut shot list (on-platform video thumbnail and off-platform trailer), thumbnail and icon craft from a marketing angle, every asset spec, Roblox thumbnail personalization and how to test thumbnails, and how to build clip-worthy moments into the game. Use when making any trailer, clip, thumbnail, icon or ad creative. Loaded from the marketing router."
+description: "Short-clip hooks, trailer shot list, thumbnail CTR and personalization."
 ---
 
 # Marketing: creative

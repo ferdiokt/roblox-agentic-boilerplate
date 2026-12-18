@@ -1,6 +1,6 @@
 ---
 name: economy-design
-description: "Craft for designing a Roblox game's free economy: how many currencies, mapping every source and sink, controlling inflation, pacing progression across day 1, 7 and 28, making rewards feel generous, and instrumenting it with LogEconomyEvent. Writes the currency, source/sink and wallet-curve sections of ECONOMY.md. Use before designing any currency, reward, upgrade or shop, and before pricing anything (load economy first for the approval rule)."
+description: "Free economy sources/sinks, inflation caps, LogEconomyEvent pacing."
 ---
 
 # Economy design

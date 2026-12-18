@@ -1,6 +1,6 @@
 ---
 name: de-ai-ui
-description: Rules and process for HUD, menus, fonts, colors, icons, 3D art, lighting, and store images in Roblox games so nothing looks AI-generated. Use before designing or changing any screen, art direction, or thumbnail.
+description: "Custom HUD/menu visual craft, typography, and non-generic art direction."
 ---
 
 # De-AI: UI and art

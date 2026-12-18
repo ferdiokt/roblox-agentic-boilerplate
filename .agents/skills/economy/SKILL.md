@@ -1,6 +1,6 @@
 ---
 name: economy
-description: "Start here for any Roblox game's economy and monetization. Explains the fairness standard (cosmetics and convenience only, never pay-to-win), the approval rule (the user approves the price list before any product, pass or price is created), the 2026 money facts that shape every decision, and which sub-skill to load: economy-design (currencies, sources and sinks, inflation, pacing, generosity) or economy-monetization (product types, pricing, fairness gate, revenue math, policy). Produces ECONOMY.md from ECONOMY-TEMPLATE.md. Use when designing any currency, reward, shop, pass or product, and before creating anything in Creator Hub."
+description: "Fairness gate (cosmetic/convenience only), approval rule, ECONOMY.md."
 ---
 
 # Economy and monetization (start here)

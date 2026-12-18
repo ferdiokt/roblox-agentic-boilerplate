@@ -1,6 +1,6 @@
 ---
 name: roblox-ui
-description: "Use when building, fixing or reviewing Roblox UI: HUDs, menus, shops, safe areas, scaling, gamepad focus, phone, tablet, console and TV."
+description: "ScreenInsets, TopbarInset, phone/tablet scaling, gamepad focus, CanvasGroup."
 when_to_use: "Also when UI overlaps or is cut off on mobile, sits under the thumbstick or top bar, text is too small or blurry, a controller gets stuck in a menu, a menu opens twice, a list opens mid-scroll, players end up in portrait, or the default backpack runs out of slots."
 last_reviewed: 2026-11-28
 sources:

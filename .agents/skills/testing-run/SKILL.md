@@ -1,6 +1,6 @@
 ---
 name: testing-run
-description: The full phased test process for a Roblox game (Phases 0 to 11) with measurable pass/fail criteria, the severity scale, the fix-and-retest loop, and the TEST-REPORT.md template that starts with a 5-line plain summary. Use for any test run, from a quick check to a pre-publish run; the testing router says which phases to run.
+description: "Phased QA runbook (Phases 0-11), severity scale, TEST-REPORT.md."
 ---
 
 # Test run
