@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Slice Handoff",
+  "description": "Schema for .orchestration/<game>/handoffs/<slice>-<role>.json.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["slice", "role", "status", "changedFiles", "checksPassed", "playtests", "logErrors", "unverified"],
+  "properties": {
+    "slice": { "type": "string", "minLength": 1 },
+    "role": {
+      "type": "string",
+      "enum": [
+        "gameplay-engineer",
+        "ui-engineer",
+        "world-builder",
+        "feel-designer",
+        "code-reviewer",
+        "qa-tester",
+        "technical-architect",
+        "game-designer",
+        "release-manager",
+        "liveops-analyst"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "enum": ["done", "blocked", "needs-review", "needs-qa", "approved", "changes-requested"]
+    },
+    "changedFiles": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "checksPassed": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "playtests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["mode", "result", "evidence"],
+        "properties": {
+          "mode": { "type": "string", "enum": ["solo", "multiplayer", "lune", "none"] },
+          "result": { "type": "string", "enum": ["pass", "fail", "not-run"] },
+          "evidence": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "logErrors": { "type": "integer", "minimum": 0 },
+    "unverified": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "notes": { "type": "string" }
+  }
+}

@@ -47,7 +47,7 @@ function fixture(plan = PLAN) {
 	if (plan !== null) put("design/demo/TECH-PLAN.md", plan);
 	put("src/server/Services/CoinService.luau", "local CoinService = {}\nreturn CoinService\n");
 	put("design/demo/features/collect.md", "# Collect\nWalk over a coin.\n");
-	put("design/demo/DECISIONS.md", Array.from({ length: 25 }, (_, i) => `decision-line-${i + 1}`).join("\n") + "\n");
+	put(".orchestration/demo/DECISIONS.md", Array.from({ length: 25 }, (_, i) => `decision-line-${i + 1}`).join("\n") + "\n");
 	return root;
 }
 
@@ -79,11 +79,11 @@ test("pack has body, files, missing marker, feature, last 20 decisions, no times
 test("fallbacks: unwritten feature, missing decisions, blank decision lines kept", () => {
 	const root = fixture();
 	fs.rmSync(path.join(root, "design/demo/features/collect.md"));
-	fs.rmSync(path.join(root, "design/demo/DECISIONS.md"));
+	fs.rmSync(path.join(root, ".orchestration/demo/DECISIONS.md"));
 	const a = buildContextPack({ root, game: "demo", slice: "1" });
 	assert.match(a, /\(not written yet\)/);
 	assert.match(a, /## Decisions \(last 20 lines\)\n\n\(none\)/);
-	fs.writeFileSync(path.join(root, "design/demo/DECISIONS.md"), "old\n" + "\n".repeat(19) + "new\n");
+	fs.writeFileSync(path.join(root, ".orchestration/demo/DECISIONS.md"), "old\n" + "\n".repeat(19) + "new\n");
 	const b = buildContextPack({ root, game: "demo", slice: "1" });
 	assert.doesNotMatch(b, /\nold\n/);
 	assert.match(b, /\nnew\n/);

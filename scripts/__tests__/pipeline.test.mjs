@@ -37,11 +37,11 @@ function cli(root, ...args) {
 }
 function seeded() {
 	const root = tmp();
-	fs.mkdirSync(path.join(root, "design", "g"), { recursive: true });
+	fs.mkdirSync(path.join(root, ".orchestration", "g"), { recursive: true });
 	saveState(root, "g", two(), "2026-01-01T00:00:00.000Z");
 	return root;
 }
-const statePath = (root) => path.join(root, "design", "g", "state.json");
+const statePath = (root) => path.join(root, ".orchestration", "g", "state.json");
 
 test("normalizePath lowercases and unifies separators", () => {
 	assert.equal(normalizePath("C:\\A\\B.lua"), "c:/a/b.lua");
@@ -207,12 +207,12 @@ test("CLI overlapping start exits 1 and leaves state.json identical", () => {
 	const root = seeded();
 	assert.equal(cli(root, "start", "s1", "--agent", "a").status, 0);
 	const bytes = fs.readFileSync(statePath(root));
-	const status = fs.readFileSync(path.join(root, "design", "g", "STATUS.md"));
+	const status = fs.readFileSync(path.join(root, ".orchestration", "g", "STATUS.md"));
 	const r = cli(root, "start", "s2", "--agent", "b");
 	assert.equal(r.status, 1);
 	assert.match(r.stderr, /files overlap active slice\(s\): s1/);
 	assert.ok(fs.readFileSync(statePath(root)).equals(bytes));
-	assert.ok(fs.readFileSync(path.join(root, "design", "g", "STATUS.md")).equals(status));
+	assert.ok(fs.readFileSync(path.join(root, ".orchestration", "g", "STATUS.md")).equals(status));
 });
 
 test("CLI non-overlapping start exits 0 and updates both files", () => {
@@ -225,7 +225,7 @@ test("CLI non-overlapping start exits 0 and updates both files", () => {
 	assert.equal(r.status, 0);
 	const s = JSON.parse(fs.readFileSync(statePath(root), "utf8"));
 	assert.deepEqual(s.slices.map((x) => x.status), ["building", "building"]);
-	assert.match(fs.readFileSync(path.join(root, "design", "g", "STATUS.md"), "utf8"), /Active: s1 building a; s2 building b/);
+	assert.match(fs.readFileSync(path.join(root, ".orchestration", "g", "STATUS.md"), "utf8"), /Active: s1 building a; s2 building b/);
 	assert.equal(cli(root, "init", "build").status, 1);
 	assert.equal(cli(root, "bogus").status, 2);
 });
@@ -240,7 +240,7 @@ test("CLI next and status print without writing", () => {
 	assert.equal(st.status, 0);
 	assert.match(st.stdout, /# g status/);
 	assert.ok(fs.readFileSync(statePath(root)).equals(bytes));
-	assert.equal(fs.existsSync(path.join(root, "design", "g", "STATUS.md")), false);
+	assert.equal(fs.existsSync(path.join(root, ".orchestration", "g", "STATUS.md")), false);
 });
 
 test("unblock refuses when restored active slice overlaps another active slice", () => {
@@ -259,12 +259,12 @@ test("CLI refused unblock exits 1 and leaves state.json identical", () => {
 	assert.equal(cli(root, "block", "s1", "waiting", "on", "asset").status, 0);
 	assert.equal(cli(root, "start", "s2", "--agent", "b").status, 0);
 	const bytes = fs.readFileSync(statePath(root));
-	const status = fs.readFileSync(path.join(root, "design", "g", "STATUS.md"));
+	const status = fs.readFileSync(path.join(root, ".orchestration", "g", "STATUS.md"));
 	const r = cli(root, "unblock", "s1");
 	assert.equal(r.status, 1);
 	assert.match(r.stderr, /files overlap active slice\(s\): s2/);
 	assert.ok(fs.readFileSync(statePath(root)).equals(bytes));
-	assert.ok(fs.readFileSync(path.join(root, "design", "g", "STATUS.md")).equals(status));
+	assert.ok(fs.readFileSync(path.join(root, ".orchestration", "g", "STATUS.md")).equals(status));
 });
 
 test("CLI set updates stage, checkpoint and waiting, and re-renders STATUS.md", () => {
@@ -273,7 +273,7 @@ test("CLI set updates stage, checkpoint and waiting, and re-renders STATUS.md", 
 	assert.equal(r.status, 0);
 	const s = JSON.parse(fs.readFileSync(statePath(root), "utf8"));
 	assert.deepEqual([s.stage, s.nextCheckpoint, s.waitingOnUser], ["polish", "H3", "H3 release approval"]);
-	const md = fs.readFileSync(path.join(root, "design", "g", "STATUS.md"), "utf8");
+	const md = fs.readFileSync(path.join(root, ".orchestration", "g", "STATUS.md"), "utf8");
 	assert.match(md, /Stage: polish \| Next checkpoint: H3/);
 	assert.match(md, /Waiting on the user: H3 release approval/);
 	assert.equal(cli(root, "set", "--waiting", "").status, 0);
@@ -291,7 +291,7 @@ test("CLI set failure paths leave files unchanged", () => {
 	const r = cli(empty, "set", "--stage", "x");
 	assert.equal(r.status, 1);
 	assert.match(r.stderr, /missing state.json for g/);
-	assert.equal(fs.existsSync(path.join(empty, "design")), false);
+	assert.equal(fs.existsSync(path.join(empty, ".orchestration")), false);
 });
 
 test("checkScope allows slice files and design/<game> unless strict, and flags out-of-scope edits", () => {
@@ -321,6 +321,7 @@ test("CLI check-scope and atomic dispatch work end-to-end and roll back on error
 		path.join(root, "team", "agents", "gameplay-engineer.md"),
 		'---\nname: gameplay-engineer\ndescription: "Build"\nseat: gameplay\naccess: full\nstudio: true\nskills: ["roblox-luau", "roblox-networking"]\n---\n\nBuild.\n',
 	);
+	fs.mkdirSync(path.join(root, "design", "g"), { recursive: true });
 	fs.writeFileSync(
 		path.join(root, "design", "g", "TECH-PLAN.md"),
 		"# Plan\n\n### Slice 1: One\nFirst slice.\n\nFiles:\n- `src/a.luau`\n- `src/b.luau`\n",
@@ -342,10 +343,10 @@ test("CLI check-scope and atomic dispatch work end-to-end and roll back on error
 	assert.equal(payload.status, "building");
 	assert.equal(payload.ownerAgent, "gameplay-engineer");
 	assert.ok(fs.existsSync(path.join(root, payload.contextPack)));
-	assert.ok(fs.existsSync(path.join(root, "design", "g", "STATUS.md")));
+	assert.ok(fs.existsSync(path.join(root, ".orchestration", "g", "STATUS.md")));
 
 	// check-scope via --files flag
-	const scopeOk = cli(root, "check-scope", "s1", "--files", "src/a.luau,design/g/STATUS.md", "--json");
+	const scopeOk = cli(root, "check-scope", "s1", "--files", "src/a.luau,.orchestration/g/STATUS.md", "--json");
 	assert.equal(scopeOk.status, 0, scopeOk.stderr);
 	assert.equal(JSON.parse(scopeOk.stdout).ok, true);
 

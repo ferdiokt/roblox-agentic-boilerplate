@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Team Config",
+  "description": "Schema for team/team.json.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["seats", "mcpServers", "studioServer", "blindTools"],
+  "properties": {
+    "seats": {
+      "type": "object",
+      "minProperties": 1
+    },
+    "mcpServers": {
+      "type": "object",
+      "minProperties": 1
+    },
+    "studioServer": { "type": "string", "minLength": 1 },
+    "blindTools": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    }
+  }
+}

@@ -101,13 +101,13 @@ export function inferSliceSkills({ files = [], body = "", proves = [] }) {
 		files.some((f) => f.includes("src/client/Controllers/") || f.includes("Kit/Ui")) ||
 		/\b(hud|ui|menu|shop|button|screen)\b/i.test(body)
 	) {
-		add("roblox-ui", "roblox-ui-layout");
+		add("roblox-ui");
 	}
 	if (files.some((f) => f.includes("Kit/Audio")) || /\b(sound|music|audio|sfx)\b/i.test(body)) {
 		add("sound");
 	}
-	if (/\b(combat|weapon|damage|melee|projectile)\b/i.test(body)) add("roblox-combat-tools");
-	if (/\b(round|lobby|match|team)\b/i.test(body)) add("roblox-match-flow");
+	if (/\b(combat|weapon|damage|melee|projectile)\b/i.test(body)) add("roblox-networking", "roblox-physics");
+	if (/\b(round|lobby|match|team)\b/i.test(body)) add("roblox-architecture", "roblox-networking");
 	if (/\b(npc|bot|enemy|pathfind)\b/i.test(body)) add("roblox-npc-ai");
 	if (/\b(camera|cutscene)\b/i.test(body)) add("roblox-camera");
 	if (/\b(input|touch|keybind|gamepad)\b/i.test(body)) add("roblox-input");
@@ -215,7 +215,7 @@ export function buildContextPack({ root, game, slice, agent = null }) {
 	}
 
 	out.push("## Decisions (last 20 lines)", "");
-	const dec = path.join(root, "design", game, "DECISIONS.md");
+	const dec = path.join(root, ".orchestration", game, "DECISIONS.md");
 	const decLines = fs.existsSync(dec) ? read(dec).split("\n") : [];
 	out.push(decLines.length ? decLines.slice(-20).join("\n") : "(none)", "");
 	return out.join("\n");

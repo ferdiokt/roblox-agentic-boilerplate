@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "QA Gate",
+  "description": "Schema for .orchestration/<game>/tests/<YYYY-MM-DD>/gate.json.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["verdict", "openCritical", "savingTested", "exploitsTested"],
+  "properties": {
+    "verdict": {
+      "type": "string",
+      "enum": ["READY TO PUBLISH", "MILESTONE PASSED", "NOT READY", "MILESTONE FAILED"]
+    },
+    "openCritical": { "type": "integer", "minimum": 0 },
+    "savingTested": { "type": "boolean" },
+    "exploitsTested": { "type": "boolean" }
+  }
+}
