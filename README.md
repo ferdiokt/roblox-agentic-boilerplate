@@ -15,7 +15,7 @@ A starter project for making Roblox games with a team of AI agents, in the codin
 
 ## How it works
 
-The session you talk to is the **producer**. It follows the stages in the `roblox-game-creation` skill, hands each stage to a specialist, has a separate agent review the result, and only stops for you at three checkpoints.
+The session you talk to is the **producer**. It follows the stages in `AGENTS.md` (stage gates in `team/PRODUCER-REF.md`), tracks them with `scripts/pipeline.mjs`, hands each stage to a specialist, has a separate agent review the result, and only stops for you at three checkpoints.
 
 ```mermaid
 flowchart LR
@@ -191,7 +191,7 @@ scripts/
   sync-skills.mjs    installs the pinned skills and applies skills.overrides.json
   skill-index.mjs    writes and checks .agents/skills/INDEX.md
   check.mjs          the project checks (--quick or full; --compact or --json)
-  invariants.mjs     static architecture invariant check (strict, legacy globals, remote/DataStore boundaries)
+  invariants.mjs     static Luau invariants: strict mode, banned globals, DataStore/remote boundaries, client/server split, naming
   validate-handoffs.mjs validates JSON schemas and orchestration handoffs
   check-docs.mjs     anti-bloat doc check (unlinked docs/skills, tracked plans/screenshots, desc budget)
   measure-context.mjs reports per-file and per-role context token budgets
@@ -240,7 +240,7 @@ skills.overrides.json slim trigger description overrides and byte budget for all
 
 ## Customizing
 
-- **Change the checkpoints:** edit the "Autonomy" section of `AGENTS.md`.
+- **Change the checkpoints:** edit the "Human checkpoints" section of `AGENTS.md` and the stage gates in `team/PRODUCER-REF.md`.
 - **Add or change an agent:** edit `team/agents/` (copy an existing file as a template; give it a seat from `team/team.json` or add one), then run `node scripts/harness.mjs`.
 - **Add a skill:** put `<name>/SKILL.md` in `.agents/skills/`, add the name to the `skills:` list of the agents that need it, and rerun `node scripts/harness.mjs`. To add a skill pack, list it in `skills.manifest.json` and run the sync.
 - **Add a Kit module:** put it in `src/shared/Kit/` (or the server or client Kit folder), write its `tests/<Module>.spec.luau` (`node scripts/new.mjs spec <path>` scaffolds one) and keep it `--!strict`.
@@ -269,7 +269,7 @@ If you already use [pstack](https://github.com/cursor/plugins/tree/main/pstack) 
 | `node scripts/harness.mjs --check` reports drift | The generated agent files no longer match `team/`: rerun `node scripts/harness.mjs`. |
 | A check says `stylua`, `selene`, `lune`, `wally`, `rojo` or `luau-lsp` is missing | Run `rokit install` in the repo root. |
 | The full check fails on a stale skill index | Run `node scripts/skill-index.mjs` and commit `.agents/skills/INDEX.md`. |
-| The quick check fails on `invariants` | Fix the reported `file:line [rule]` violation (missing `--!strict`, legacy `wait/spawn/delay`, raw DataStore/remote handler, unknown remote name, or missing pure-module spec). |
+| The quick check fails on `invariants` | Fix the reported `file:line [rule]` violation (e.g. `strict-mode`, `no-legacy-globals`, `no-tick`, `no-raw-datastore`, `no-raw-remote-handler`, `remote-handler-validation`, `no-client-server-require`, `known-remote-name`, `remotes-union-sync`, `service-naming`, `pure-module-spec`; the full list is in `scripts/lib/invariants.mjs`). |
 | Code changes don't show in Studio | `rojo serve` must be running and the Rojo plugin connected. Restart `rojo serve` after editing `default.project.json`. |
 | A model change in `team/team.json` does nothing | Run `node scripts/harness.mjs`. In omp, also check the agent has no pin in `/agents`. |
 | `stylua --check` fails after cloning | Make sure `.gitattributes` was copied; it keeps Unix line endings. |
