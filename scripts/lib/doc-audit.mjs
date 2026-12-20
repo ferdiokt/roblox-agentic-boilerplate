@@ -144,9 +144,14 @@ export function auditDocs(root) {
 		}
 	}
 
-	// 3. Unlinked surviving docs (outside .agents/skills/ and third_party/)
+	// 3. Unlinked surviving docs (outside .agents/skills/, third_party/, and vendor/)
 	const mdFiles = tracked.filter(
-		(f) => f.endsWith(".md") && !f.startsWith(".agents/skills/") && !f.startsWith("third_party/") && !ENTRYPOINT_DOCS.has(f),
+		(f) =>
+			f.endsWith(".md") &&
+			!f.startsWith(".agents/skills/") &&
+			!f.startsWith("third_party/") &&
+			!f.startsWith("vendor/") &&
+			!ENTRYPOINT_DOCS.has(f),
 	);
 	for (const rel of mdFiles) {
 		const base = path.basename(rel);

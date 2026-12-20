@@ -280,7 +280,7 @@ If you already use [pstack](https://github.com/cursor/plugins/tree/main/pstack) 
 - Skills by [TabooHarmony](https://github.com/TabooHarmony/roblox-brain), [PieLord757](https://github.com/PieLord757/roblox-game-development) and [RoDesignerAI](https://github.com/RoDesignerAI/roblox-skills), all MIT-licensed; licences are in `third_party/skills/`.
 - Studio connection by [chrrxs/robloxstudio-mcp](https://github.com/chrrxs/robloxstudio-mcp).
 - `verify-game`, `measured-tuning` and the reviewer's repro rule adapt ideas from [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan (MIT; licence in `third_party/skills/pstack.LICENSE`).
-- Built on [Rojo](https://rojo.space/), [ProfileStore](https://github.com/MadStudioRoblox/ProfileStore) and [Lune](https://lune-org.github.io/docs).
+- Built on [Rojo](https://rojo.space/), [ProfileStore](https://github.com/MadStudioRoblox/ProfileStore), [Replica](vendor/Replica/README.md) (Apache-2.0) and [Lune](https://lune-org.github.io/docs).
 
 ## License
 
