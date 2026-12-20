@@ -5,7 +5,7 @@
 A starter project for making Roblox games with a team of AI agents, in the coding agent you already use: [Claude Code](https://code.claude.com), [Codex](https://developers.openai.com/codex), [Cursor](https://cursor.com), [Antigravity](https://antigravity.google), [omp](https://github.com/can1357/oh-my-pi) or [OpenCode](https://opencode.ai). You describe a game, and the agents carry it from pitch to design, code, playtests and a release checklist. You review it three times along the way.
 
 - **11 specialist agents**: designer, architect, gameplay and UI engineers, world builder, feel designer, code reviewer, QA, a blind playtester, release manager and live-ops analyst. Each runs on the model you choose. They are defined once in `team/` and generated for each coding agent.
-- **63 curated Roblox skills**: 60 pruned skills from three community packs plus 3 authored here, with slim trigger descriptions (`skills.overrides.json`) in the shared `.agents/skills/` format. Each agent receives only the skills its role needs. See [docs/context-audit-protocol.md](docs/context-audit-protocol.md) and [docs/context-audit-report.md](docs/context-audit-report.md) for the empirical context-ablation protocol and before/after audit report.
+- **63 curated Roblox skills**: 60 pruned skills from three community packs plus 3 authored here, with slim trigger descriptions (`skills.overrides.json`) in the shared `.agents/skills/` format. Each agent receives only the skills its role needs. See [docs/context-audit-protocol.md](docs/context-audit-protocol.md), [docs/context-audit-report.md](docs/context-audit-report.md), and [docs/game-design-benchmarks.md](docs/game-design-benchmarks.md) for context-ablation docs and distilled game-design/UI/feel/monetization benchmarks.
 - **Real Studio testing** through [robloxstudio-mcp](https://github.com/chrrxs/robloxstudio-mcp): solo and multiplayer playtests, live server and client inspection, screenshots, device and network simulation, profiling.
 - **A Rojo code base** ready for agents: services and controllers, one list of remotes, session-locked saves with ProfileStore, Studio-only test hooks, a DataStore switch so playtests never touch real player data, unit tests and a strict type check in CI.
 - **Human approval** before anything that costs money or goes public.
@@ -280,7 +280,7 @@ If you already use [pstack](https://github.com/cursor/plugins/tree/main/pstack) 
 - Skills by [TabooHarmony](https://github.com/TabooHarmony/roblox-brain), [PieLord757](https://github.com/PieLord757/roblox-game-development) and [RoDesignerAI](https://github.com/RoDesignerAI/roblox-skills), all MIT-licensed; licences are in `third_party/skills/`.
 - Studio connection by [chrrxs/robloxstudio-mcp](https://github.com/chrrxs/robloxstudio-mcp).
 - `verify-game`, `measured-tuning` and the reviewer's repro rule adapt ideas from [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan (MIT; licence in `third_party/skills/pstack.LICENSE`).
-- Built on [Rojo](https://rojo.space/), [ProfileStore](https://github.com/MadStudioRoblox/ProfileStore) and [Lune](https://lune-org.github.io/docs).
+- Built on [Rojo](https://rojo.space/), [ProfileStore](https://github.com/MadStudioRoblox/ProfileStore), [Replica](vendor/Replica/README.md) (Apache-2.0) and [Lune](https://lune-org.github.io/docs).
 
 ## License
 

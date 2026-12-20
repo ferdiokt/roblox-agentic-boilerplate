@@ -5,6 +5,7 @@ type Bucket = { tokens: number, last: number }
 
 export type Limiter = {
 	check: (self: Limiter, key: any) -> boolean,
+	remove: (self: Limiter, key: any) -> (),
 	_capacity: number,
 	_refill: number,
 	_clock: () -> number,
@@ -34,6 +35,10 @@ function Limiter.check(self: Limiter, key: any): boolean
 		return true
 	end
 	return false
+end
+
+function Limiter.remove(self: Limiter, key: any)
+	self._buckets[key] = nil
 end
 
 local RateLimit = {}
