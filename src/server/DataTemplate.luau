@@ -5,10 +5,12 @@
 
 export type PlayerData = {
 	SchemaVersion: number,
+	Receipts: { [string]: number },
 }
 
 local template: PlayerData = {
 	SchemaVersion = 1,
+	Receipts = {},
 }
 
 -- migrations[n] upgrades a save from version n-1 to n, in place (see shared/Kit/Migration). Add one whenever

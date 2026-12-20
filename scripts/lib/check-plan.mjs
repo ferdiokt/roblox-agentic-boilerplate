@@ -75,7 +75,18 @@ export function buildSteps({ profile, root, testFiles }) {
 			needs: [],
 			skipReason: hasHarness ? null : "no .harness.json (run node scripts/harness.mjs)",
 		},
-		install: { label: "wally install", kind: "spawn", commands: [cmd("wally", "install")], needs: [], cache: "install" },
+		install: {
+			label: "wally install",
+			kind: "spawn",
+			commands: [
+				cmd("wally", "install"),
+				cmd("rojo", "sourcemap", "default.project.json", "-o", "sourcemap.json"),
+				cmd("wally-package-types", "--sourcemap", "sourcemap.json", "Packages/"),
+				cmd("wally-package-types", "--sourcemap", "sourcemap.json", "ServerPackages/"),
+			],
+			needs: [],
+			cache: "install",
+		},
 		types: { label: "globalTypes.d.luau", kind: "types", commands: [], needs: [], cache: "types" },
 		typecheck: {
 			label: "luau-lsp analyze",
@@ -161,6 +172,13 @@ const lockHash = (root) => {
 // Re-run when the packages are gone, or when wally.lock changed since the last successful install (or never ran here).
 export function needsInstall(root) {
 	if (!fs.existsSync(path.join(root, "ServerPackages", "_Index"))) return true;
+	const wallyTomlPath = path.join(root, "wally.toml");
+	if (fs.existsSync(wallyTomlPath)) {
+		const toml = fs.readFileSync(wallyTomlPath, "utf8");
+		if (/^\s*\[dependencies\]\s*$/m.test(toml) && !fs.existsSync(path.join(root, "Packages", "_Index"))) {
+			return true;
+		}
+	}
 	const hash = lockHash(root);
 	return hash === null || readStamp(root, "wally.stamp") !== hash;
 }

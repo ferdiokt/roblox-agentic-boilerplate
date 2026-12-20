@@ -3,20 +3,35 @@
   "tree": {
     "$className": "DataModel",
     "ReplicatedStorage": {
+      "$ignoreUnknownInstances": true,
       "Shared": {
         "$path": "src/shared"
+      },
+      "Packages": {
+        "$path": "Packages"
+      },
+      "ReplicaClient": {
+        "$path": "vendor/Replica/src/ReplicatedStorage/ReplicaClient.luau"
+      },
+      "ReplicaShared": {
+        "$path": "vendor/Replica/src/ReplicatedStorage/ReplicaShared"
       }
     },
     "ServerScriptService": {
+      "$ignoreUnknownInstances": true,
       "Server": {
         "$path": "src/server"
       },
       "ServerPackages": {
         "$path": "ServerPackages"
+      },
+      "ReplicaServer": {
+        "$path": "vendor/Replica/src/ServerScriptService/ReplicaServer.luau"
       }
     },
     "StarterPlayer": {
       "StarterPlayerScripts": {
+        "$ignoreUnknownInstances": true,
         "Client": {
           "$path": "src/client"
         }

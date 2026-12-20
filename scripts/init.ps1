@@ -90,13 +90,25 @@ if ($DataStoreName) {
 if (-not $SkipTools) {
 	Step 'Toolchain (rokit install; approve new tools when Rokit asks)'
 	Run rokit @('install')
-	Ok 'rojo, selene, stylua, wally, luau-lsp, lune installed'
+	Ok 'rojo, selene, stylua, wally, wally-package-types, luau-lsp, lune installed'
 }
 
 Step 'Packages and type definitions'
 if (Has wally) {
 	Run wally @('install')
 	Ok 'wally install'
+	if ((Has rojo) -and (Has wally-package-types)) {
+		Run rojo @('sourcemap', 'default.project.json', '-o', 'sourcemap.json')
+		if (Test-Path (Join-Path $Root 'Packages')) {
+			Run wally-package-types @('--sourcemap', 'sourcemap.json', 'Packages/')
+		}
+		if (Test-Path (Join-Path $Root 'ServerPackages')) {
+			Run wally-package-types @('--sourcemap', 'sourcemap.json', 'ServerPackages/')
+		}
+		Ok 'wally-package-types'
+	} elseif (-not $SkipChecks) {
+		Warn 'wally-package-types or rojo missing: run rokit install to export Wally package types'
+	}
 } elseif ($SkipChecks) {
 	Warn 'wally not found: run rokit install, then wally install (the build needs ServerPackages)'
 } else { Fail 'wally not found: run rokit install (or pass -SkipChecks); the build needs ServerPackages' }

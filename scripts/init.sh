@@ -109,13 +109,21 @@ fi
 if [ "$SKIP_TOOLS" -eq 0 ]; then
 	step "Toolchain (rokit install; approve new tools when Rokit asks)"
 	rokit install
-	ok "rojo, selene, stylua, wally, luau-lsp, lune installed"
+	ok "rojo, selene, stylua, wally, wally-package-types, luau-lsp, lune installed"
 fi
 
 step "Packages and type definitions"
 if has wally; then
 	wally install
 	ok "wally install"
+	if has rojo && has wally-package-types; then
+		rojo sourcemap default.project.json -o sourcemap.json
+		[ -d Packages ] && wally-package-types --sourcemap sourcemap.json Packages/
+		[ -d ServerPackages ] && wally-package-types --sourcemap sourcemap.json ServerPackages/
+		ok "wally-package-types"
+	elif [ "$SKIP_CHECKS" -eq 0 ]; then
+		warn "wally-package-types or rojo missing: run rokit install to export Wally package types"
+	fi
 elif [ "$SKIP_CHECKS" -eq 1 ]; then
 	warn "wally not found: run rokit install, then wally install (the build needs ServerPackages)"
 else
